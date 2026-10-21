@@ -268,3 +268,28 @@ repair; no warm-ups or tracing. Both empty submissions fail with exactly 19
 expected failures, and both reference submissions pass all 101 checks at seeds
 42 and 7. All inventories are complete. See `GRADER_V2.md` and
 `grader-results-v2.json`. Final sample selection remains false; v1 stays held.
+
+
+## 21 October: #40 specification review
+
+Confirmed a specification/test mismatch using pinned task contents. The issue
+and interface request the public push_messages wrapper, random producer lookup,
+and input validation. The test patch also changes batch-error wording, requires
+recovery from a malformed batch-handler return, and requires consumer survival
+when an acknowledger callback raises. These consumer tests use the existing
+producer API/helper rather than depending on the new wrapper. The reference
+separately changes consumer.ex to implement those behaviors.
+
+Message input validation is not the same requirement as surviving downstream
+callback failures. Two of the extra behaviors are already present in the
+upstream FAIL_TO_PASS list; the bad-acknowledger behavior was also observed
+failing on base. Therefore this is not merely a test-list bookkeeping problem.
+
+Keep #40 on hold for specification/test mismatch, separately from its observed
+seed-7 reference crash-batch selection failure. Do not transfer #95's repair to
+#40 or add unmentioned obligations to the agent prompt silently. A future
+rescue would require an explicitly revised evaluation contract. No candidate
+sample, original labels, or upstream expectations were changed.
+
+Machine-readable review and source hashes: `40-scope-review.json`. No new
+Docker runs were needed for this static scope decision.

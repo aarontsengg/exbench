@@ -8,6 +8,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shlex
 from pathlib import Path
 import subprocess
 import tempfile
@@ -21,16 +22,26 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def assess(rows, expected, exit_code):
-    actual = {(r['module'], r['test']): r['status'] for r in rows}
-    required = {(r['module'], r['test']) for group in expected.values() for r in group}
+def assess(rows, expected, exit_code, expected_nonexecuted=(), identity_fields=('module', 'test')):
+    identity = lambda row: tuple(row[field] for field in identity_fields)
+    actual = {identity(r): r['status'] for r in rows}
+    required_pass = [identity(r) for group in expected.values() for r in group]
+    nonexecuted = {identity(r): r['status'] for r in expected_nonexecuted}
+    if (len(set(required_pass)) != len(required_pass)
+            or len(nonexecuted) != len(expected_nonexecuted)
+            or set(required_pass) & nonexecuted.keys()
+            or any(s not in ('SKIPPED', 'EXCLUDED') for s in nonexecuted.values())):
+        raise ValueError('Invalid expected inventory')
+    required = set(required_pass) | nonexecuted.keys()
     if len(actual) != len(rows):
         raise ValueError('Duplicate qualified test identity')
     missing = sorted(required - actual.keys())
     extra = sorted(actual.keys() - required)
-    failed = sorted(k for k, status in actual.items() if status != 'PASSED')
-    return {'resolved': exit_code == 0 and not (missing or extra or failed),
-            'missing': missing, 'unexpected': extra, 'failed': failed}
+    failed = sorted(k for k in required_pass if k in actual and actual[k] != 'PASSED')
+    mismatches = sorted(k for k, status in nonexecuted.items() if k in actual and actual[k] != status)
+    return {'resolved': exit_code == 0 and not (missing or extra or failed or mismatches),
+            'missing': missing, 'unexpected': extra, 'failed': failed,
+            'nonexecuted_status_mismatches': mismatches}
 
 
 def main():
@@ -58,7 +69,10 @@ def main():
         evidence = json.loads((ROOT / evidence_refs[0]['path']).read_text())['tasks']['171']
         expected_hash = evidence['test_patch_sha256']
     assert sha(task['test_patch'].encode()) == expected_hash
-    identities = [(r['module'], r['test']) for group in v['variant_expected'].values() for r in group]
+    identity_fields = v.get('identity_fields', ['module', 'test'])
+    expected_rows = [r for group in v['variant_expected'].values() for r in group] + v.get('expected_nonexecuted', [])
+    identities = [tuple(r[field] for field in identity_fields) for r in expected_rows]
+    assess([], v['variant_expected'], 1, v.get('expected_nonexecuted', []), identity_fields)
     assert identities and len(set(identities)) == len(identities) == v['raw_test_count']
     patch = Path(args.patch).read_bytes()
     if patch.strip():
@@ -88,6 +102,15 @@ def main():
         if v.get('production_patch'):
             Path(tmp, 'production.patch').write_bytes((ROOT / v['production_patch']['path']).read_bytes())
         commands = ['set -e']
+        if v.get('checkout_relocation'):
+            relocation = v['checkout_relocation']
+            source, destination = relocation['from'], relocation['to']
+            if not all(Path(x).is_absolute() and x != '/' and '..' not in Path(x).parts for x in [source, destination]):
+                raise ValueError('Invalid checkout relocation')
+            commands += ['mkdir -p ' + shlex.quote(str(Path(destination).parent)),
+                         'mv ' + shlex.quote(source) + ' ' + shlex.quote(destination),
+                         'cd ' + shlex.quote(destination),
+                         'test "$(git rev-parse HEAD)" = ' + shlex.quote(v['base_commit'])]
         if v.get('production_patch'):
             commands += [f'test "$(git rev-parse HEAD)" = {v["base_commit"]}',
                          'git apply /patches/production.patch']
@@ -109,13 +132,13 @@ def main():
                                       *runtime_env, v['image_id'], 'bash', '-c', '\n'.join(commands)],
                                      stdout=log, stderr=subprocess.STDOUT, timeout=300)
             result['exit_code'] = run.returncode
-            text = (out / 'test.log').read_text()
+            text = (out / 'test.log').read_bytes().decode()
             if marker not in text:
                 result['status'] = 'setup_failed'
             else:
                 try:
                     rows = parser.parse(text.split(marker, 1)[1])
-                    result.update(assess(rows, v['variant_expected'], run.returncode))
+                    result.update(assess(rows, v['variant_expected'], run.returncode, v.get('expected_nonexecuted', []), identity_fields))
                     result['tests'] = rows
                     result['status'] = 'passed' if result['resolved'] else 'tests_failed'
                 except ValueError as error:

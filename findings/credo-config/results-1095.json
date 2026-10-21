@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "model_calls": 0,
+  "instance_id": "rrrene__credo-1095",
+  "image_id": "sha256:2bda466109dc74a49689dcf50632acf36782b312044b33bea431e3035e15261f",
+  "base_commit": "a3c060855024c0e7b6301ce8d1f1411122c5e667",
+  "workdir": "/workspace/project/credo",
+  "seed": 42,
+  "patch_sha256": "f4d778f52beda4a96f03a78483b2396cc3f27cf559d7020d8389c77794f4b109",
+  "test_patch_sha256": "6fbfb44b066617f305b214f84b1cae6b3aa1d9fd983c09eee63ea2a29cd285d4",
+  "runs": {
+    "base": {
+      "exit_code": 2,
+      "log_sha256": "c35d252eeb0d29b6f7941e168c4709bbe38ed9103cfb06c92a152b34c1741ea1"
+    },
+    "gold": {
+      "exit_code": 0,
+      "log_sha256": "c36105a906767c6a947c6bd2d83e663c3e5256e6695bf0061006ec2ed9577bc9"
+    }
+  }
+}

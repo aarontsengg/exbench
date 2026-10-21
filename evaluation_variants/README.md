@@ -136,3 +136,7 @@ versioned production handshake repair. V1 remains held and preserved. V2's
 manifest is the immutable pre-check candidate specification; the separate
 `findings/broadway-repairs/grader-results-v2.json` records successful integration.
 Final sample selection remains false. See `findings/broadway-repairs/GRADER_V2.md`.
+
+Credo #1095 `--nested-default-suite-v1` is locally integration-verified at seeds
+42 and 7, with an explicit frozen default-suite nonexecuted inventory. Results
+are in findings/credo-config/grader-results-1095-v1.json. No final selection.

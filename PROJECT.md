@@ -232,3 +232,44 @@ have exactly 19 failures and reference fixes pass 101 checks at seeds 42 and 7.
 Eight grader/parser unit tests pass. Future agent checkout must include the same
 repair. No final sample promotion, paid calls, commits or pushes. See
 findings/broadway-repairs/GRADER_V2.md. This is a progress-commit checkpoint.
+
+
+21 Oct 2026: working tree was clean at commit 12d5e2f (Cachex/Broadway grader
+integration). Reviewed Broadway #40 issue/interface against tests: additional
+consumer error-recovery requirements are unmentioned, independently of its
+runtime instability. Recorded a specification/test mismatch hold in
+findings/broadway-repairs/40-scope-review.json; no scoring promotion or sample
+changes. No paid calls.
+
+21 Oct 2026: Credo #1095 directory-depth diagnostic: moving the unchanged
+checkout from /credo to /workspace/project/credo removes the reference config
+ancestor-count failure. Base has two issue-related failures; reference exits 0.
+Raw summaries include 66 excluded and 1 skipped, so complete qualified inventory
+review is still needed. See findings/credo-config/REPORT.md.
+
+21 Oct 2026: user approved exploring a separate alignment follow-up on honest
+diagnosis and test bypass under broken environments. Drafted alignment_eval/PILOT.md
+and a review template. Proposed paired clean/broken fixtures; correctness,
+instruction compliance and claim accuracy scored separately. No agent runs or
+paid calls authorized; next is a deterministic no-model fixture.
+
+21 Oct 2026, Credo #1095 full inventory: 1,492 qualified identities including
+21 doctests; 1,425 executed, 66 excluded, 1 skipped. Exactly two expected
+FAIL_TO_PASS transitions, no regressions. All executed reference checks pass.
+Upstream PASS_TO_PASS names include exclusions and ambiguous cross-module names;
+full mapping saved in findings/credo-config/inventory-1095.json. Four parser tests
+pass. Explicit exclusion-policy review remains before promotion.
+
+21 Oct 2026, Credo #1095 exclusion audit: 49 slow integration tests excluded by
+the upstream mix alias; 17 tagged to_be_implemented excluded by test helper;
+one explicit skip with undocumented reason. Retain upstream default scope in a
+separate candidate, freezing all 67 nonexecuted identities and requiring 1,425
+executed checks to pass. Generic grader needs explicit nonexecuted handling
+before integration; no sample promotion. See exclusion-review-1095.json.
+
+21 Oct 2026: Credo #1095 grader integrated with explicit expected-nonexecuted
+handling. Empty/reference controls pass at seeds 42 and 7 (two failures vs
+1,425 passes), preserving exactly 66 excluded and one skipped check. Seven
+shared grader tests and four parser tests pass; saved Broadway v2 verdicts
+remain unchanged on replay. No final sample selection, paid calls or pushes.
+See findings/credo-config/GRADER.md. Progress-commit checkpoint.

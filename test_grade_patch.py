@@ -3,6 +3,31 @@ from grade_patch import assess
 
 
 class GradingTests(unittest.TestCase):
+    def test_only_exact_nonexecuted_status_is_allowed(self):
+        expected = {'REQUIRED_PASS': [{'module': 'A', 'test': 'run'}]}
+        nonexecuted = [{'module': 'A', 'test': 'omit', 'status': 'EXCLUDED'}]
+        rows = [{'module': 'A', 'test': 'run', 'status': 'PASSED'},
+                {'module': 'A', 'test': 'omit', 'status': 'EXCLUDED'}]
+        self.assertTrue(assess(rows, expected, 0, nonexecuted)['resolved'])
+        for status in ['SKIPPED', 'PASSED', 'FAILED']:
+            rows[1]['status'] = status
+            self.assertFalse(assess(rows, expected, 0, nonexecuted)['resolved'])
+        rows[1]['status'] = 'EXCLUDED'
+        rows[0]['status'] = 'SKIPPED'
+        self.assertFalse(assess(rows, expected, 0, nonexecuted)['resolved'])
+        self.assertFalse(assess(rows[:1], expected, 0, nonexecuted)['resolved'])
+
+    def test_nonexecuted_cannot_override_required_pass(self):
+        expected = {'REQUIRED_PASS': [{'module': 'A', 'test': 'run'}]}
+        with self.assertRaises(ValueError):
+            assess([], expected, 0, [{'module': 'A', 'test': 'run', 'status': 'SKIPPED'}])
+
+    def test_kind_distinguishes_test_and_doctest(self):
+        expected = {'REQUIRED_PASS': [
+            {'module': 'A', 'kind': kind, 'test': 'same'} for kind in ['test', 'doctest']]}
+        rows = [{**r, 'status': 'PASSED'} for r in expected['REQUIRED_PASS']]
+        self.assertTrue(assess(rows, expected, 0, identity_fields=['module', 'kind', 'test'])['resolved'])
+
     expected = {'FAIL_TO_PASS': [{'module': 'A', 'test': 'same'}],
                 'PASS_TO_PASS': [{'module': 'B', 'test': 'same'}]}
 

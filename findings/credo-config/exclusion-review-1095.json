@@ -1,0 +1,920 @@
+{
+  "instance_id": "rrrene__credo-1095",
+  "method": "source tags mapped to full nonexecuted inventory; source file hashes retained",
+  "counts": {
+    "slow_integration": 49,
+    "to_be_implemented": 17,
+    "explicit_skip_reason_undocumented": 1
+  },
+  "checks": [
+    {
+      "module": "Credo.CategoriesTest",
+      "kind": "test",
+      "test": "it should NOT report issues on categories",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/categories_test.exs",
+      "source_sha256": "23ca847cf907128c85e2de2b557dea023cfcac9a8c0198cbed71f4d803e35133"
+    },
+    {
+      "module": "Credo.CategoriesTest",
+      "kind": "test",
+      "test": "it should NOT report issues on categories (using --format json)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/categories_test.exs",
+      "source_sha256": "23ca847cf907128c85e2de2b557dea023cfcac9a8c0198cbed71f4d803e35133"
+    },
+    {
+      "module": "Credo.Check.Consistency.ParameterPatternMatching.CollectorTest",
+      "kind": "test",
+      "test": "it should report correct frequencies for special cases",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/consistency/parameter_pattern_matching/collector_test.exs",
+      "source_sha256": "a637ada5b1e9399e4b7b5caa2db4407cb23464a077da6ac7bebc22c919b986a1"
+    },
+    {
+      "module": "Credo.Check.Consistency.TabsOrSpacesTest",
+      "kind": "test",
+      "test": "it should NOT report for forced, valid props",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/consistency/tabs_or_spaces_test.exs",
+      "source_sha256": "36f916dd009899c0ae824506ef00cf9c0819047aa4277764bf9898d3f22737c8"
+    },
+    {
+      "module": "Credo.Check.Consistency.TabsOrSpacesTest",
+      "kind": "test",
+      "test": "it should report for forced, consistent, but invalid props",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/consistency/tabs_or_spaces_test.exs",
+      "source_sha256": "36f916dd009899c0ae824506ef00cf9c0819047aa4277764bf9898d3f22737c8"
+    },
+    {
+      "module": "Credo.Check.Design.SkipTestWithoutCommentTest",
+      "kind": "test",
+      "test": "it should report a violation",
+      "status": "SKIPPED",
+      "reason": "explicit_skip_reason_undocumented",
+      "source": "test/credo/check/design/skip_test_without_comment_test.exs",
+      "source_sha256": "1b4f89ee07232c40d979eb89141c0ebb483e614d17d16a11f25ebb16cb654d3b"
+    },
+    {
+      "module": "Credo.Check.Refactor.RegexEmptyCharacterClassesTest",
+      "kind": "test",
+      "test": "it should NOT report expected code",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/refactor/regex_empty_character_classes_test.exs",
+      "source_sha256": "71e625f267efb1f7db661f719ad1c9b127a47ce134735056f67e5314bbc387c0"
+    },
+    {
+      "module": "Credo.Check.Refactor.RegexEmptyCharacterClassesTest",
+      "kind": "test",
+      "test": "it should NOT report expected code /2",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/refactor/regex_empty_character_classes_test.exs",
+      "source_sha256": "71e625f267efb1f7db661f719ad1c9b127a47ce134735056f67e5314bbc387c0"
+    },
+    {
+      "module": "Credo.Check.Refactor.RegexEmptyCharacterClassesTest",
+      "kind": "test",
+      "test": "it should report a violation",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/refactor/regex_empty_character_classes_test.exs",
+      "source_sha256": "71e625f267efb1f7db661f719ad1c9b127a47ce134735056f67e5314bbc387c0"
+    },
+    {
+      "module": "Credo.Check.Refactor.RegexEmptyCharacterClassesTest",
+      "kind": "test",
+      "test": "it should report a violation /2",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/refactor/regex_empty_character_classes_test.exs",
+      "source_sha256": "71e625f267efb1f7db661f719ad1c9b127a47ce134735056f67e5314bbc387c0"
+    },
+    {
+      "module": "Credo.Check.Refactor.RegexEmptyCharacterClassesTest",
+      "kind": "test",
+      "test": "it should report a violation /3",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/refactor/regex_empty_character_classes_test.exs",
+      "source_sha256": "71e625f267efb1f7db661f719ad1c9b127a47ce134735056f67e5314bbc387c0"
+    },
+    {
+      "module": "Credo.Check.Refactor.RegexMultipleSpacesTest",
+      "kind": "test",
+      "test": "it should NOT report expected code",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/refactor/regex_multiple_spaces_test.exs",
+      "source_sha256": "d161b531530633f68a85f4a88f6acb35f6819810ad6a8f7d8f8a45cae32049e1"
+    },
+    {
+      "module": "Credo.Check.Refactor.RegexMultipleSpacesTest",
+      "kind": "test",
+      "test": "it should NOT report expected code /2",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/refactor/regex_multiple_spaces_test.exs",
+      "source_sha256": "d161b531530633f68a85f4a88f6acb35f6819810ad6a8f7d8f8a45cae32049e1"
+    },
+    {
+      "module": "Credo.Check.Warning.UnreachableCodeTest",
+      "kind": "test",
+      "test": "it should NOT report expected code",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/warning/unreachable_code_test.exs",
+      "source_sha256": "19329f77fd91b9a6f1b83d8d173563cc877ab89c6c548b5ba3b71918aa7ee920"
+    },
+    {
+      "module": "Credo.Check.Warning.UnreachableCodeTest",
+      "kind": "test",
+      "test": "it should NOT report expected code /2",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/warning/unreachable_code_test.exs",
+      "source_sha256": "19329f77fd91b9a6f1b83d8d173563cc877ab89c6c548b5ba3b71918aa7ee920"
+    },
+    {
+      "module": "Credo.Check.Warning.UnreachableCodeTest",
+      "kind": "test",
+      "test": "it should report a violation",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/check/warning/unreachable_code_test.exs",
+      "source_sha256": "19329f77fd91b9a6f1b83d8d173563cc877ab89c6c548b5ba3b71918aa7ee920"
+    },
+    {
+      "module": "Credo.Code.InterpolationHelperTest",
+      "kind": "test",
+      "test": "it should replace issue #729 correctly",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/code/interpolation_helper_test.exs",
+      "source_sha256": "0e3e365250fd297af6bbf13929f2a98fb9345a8fdfa7ff088870968f4eece65f"
+    },
+    {
+      "module": "Credo.Code.ScopeTest",
+      "kind": "test",
+      "test": "it should report the correct scope (pedanticly)",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/code/scope_test.exs",
+      "source_sha256": "7c541c026335d7dbfe628bd88705059df2df7adfcdd2e62c1e340a78c617a27e"
+    },
+    {
+      "module": "Credo.Code.SigilsTest",
+      "kind": "test",
+      "test": "it should NOT replace interpolations in strings",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/code/sigils_test.exs",
+      "source_sha256": "1e00aa3870810ccb8bae14f94efd41846e8abc18dd5ff2cc35be136084314b23"
+    },
+    {
+      "module": "Credo.Code.TokenTest",
+      "kind": "test",
+      "test": "should give correct token position with multiple interpolations in heredoc",
+      "status": "EXCLUDED",
+      "reason": "to_be_implemented",
+      "source": "test/credo/code/token_test.exs",
+      "source_sha256": "2f56fd82e6742d5702ba1364ff9ccb008bba4a394b03152ef6af7c28cb6fa6ec"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues on --help",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues on fixture",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues on fixture (using --debug)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues on fixture (using --strict)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues using diff command",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues using diff command (using --format json)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues using diff command (using --ignore)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues using diff command (using --only)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should NOT report issues using diff command (using --strict)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.DiffTest",
+      "kind": "test",
+      "test": "it should halt on fixture (using --foo)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/diff_test.exs",
+      "source_sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7"
+    },
+    {
+      "module": "Credo.ExplainTest",
+      "kind": "test",
+      "test": "it should explain a check using explain command",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/explain_test.exs",
+      "source_sha256": "af7d2e29455cd71bd5bd667272fe1dae4bb06973f623a336c3813840eb934abc"
+    },
+    {
+      "module": "Credo.ExplainTest",
+      "kind": "test",
+      "test": "it should explain an issue using a filename with location",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/explain_test.exs",
+      "source_sha256": "af7d2e29455cd71bd5bd667272fe1dae4bb06973f623a336c3813840eb934abc"
+    },
+    {
+      "module": "Credo.ExplainTest",
+      "kind": "test",
+      "test": "it should explain an issue using a filename with location (using --format json)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/explain_test.exs",
+      "source_sha256": "af7d2e29455cd71bd5bd667272fe1dae4bb06973f623a336c3813840eb934abc"
+    },
+    {
+      "module": "Credo.ExplainTest",
+      "kind": "test",
+      "test": "it should explain an issue using explain command",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/explain_test.exs",
+      "source_sha256": "af7d2e29455cd71bd5bd667272fe1dae4bb06973f623a336c3813840eb934abc"
+    },
+    {
+      "module": "Credo.ExplainTest",
+      "kind": "test",
+      "test": "it should explain an issue using explain command (using --help)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/explain_test.exs",
+      "source_sha256": "af7d2e29455cd71bd5bd667272fe1dae4bb06973f623a336c3813840eb934abc"
+    },
+    {
+      "module": "Credo.GenCheckTest",
+      "kind": "test",
+      "test": "it should generate a new check",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/gen_check_test.exs",
+      "source_sha256": "0ca756b2d4856e6b87cee133d255550d6937204f4570105899f2f6aeca9ece79"
+    },
+    {
+      "module": "Credo.GenCheckTest",
+      "kind": "test",
+      "test": "it should show help on generating a new check",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/gen_check_test.exs",
+      "source_sha256": "0ca756b2d4856e6b87cee133d255550d6937204f4570105899f2f6aeca9ece79"
+    },
+    {
+      "module": "Credo.GenConfigTest",
+      "kind": "test",
+      "test": "it should generate a new config",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/gen_config_test.exs",
+      "source_sha256": "3879e5781ecd9fab5a529b7312d1a89c1a6154ba475f0ae4925d4eb681d2f1ce"
+    },
+    {
+      "module": "Credo.GenConfigTest",
+      "kind": "test",
+      "test": "it should show help on generating a new config",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/gen_config_test.exs",
+      "source_sha256": "3879e5781ecd9fab5a529b7312d1a89c1a6154ba475f0ae4925d4eb681d2f1ce"
+    },
+    {
+      "module": "Credo.HelpTest",
+      "kind": "test",
+      "test": "it should NOT report issues on --help",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/help_test.exs",
+      "source_sha256": "c7ff0494087435b055437374c1f1be7f00f70f20b979c7bd62dc4a662a46423b"
+    },
+    {
+      "module": "Credo.InfoTest",
+      "kind": "test",
+      "test": "it should NOT report issues for info",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/info_test.exs",
+      "source_sha256": "9f42e9b96fa356dce11dbbd4d7f585bb854ed8efc9a9a7bfda79cb71925f017a"
+    },
+    {
+      "module": "Credo.InfoTest",
+      "kind": "test",
+      "test": "it should NOT report issues for info --help",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/info_test.exs",
+      "source_sha256": "9f42e9b96fa356dce11dbbd4d7f585bb854ed8efc9a9a7bfda79cb71925f017a"
+    },
+    {
+      "module": "Credo.InfoTest",
+      "kind": "test",
+      "test": "it should NOT report issues for info --verbose",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/info_test.exs",
+      "source_sha256": "9f42e9b96fa356dce11dbbd4d7f585bb854ed8efc9a9a7bfda79cb71925f017a"
+    },
+    {
+      "module": "Credo.InfoTest",
+      "kind": "test",
+      "test": "it should NOT report issues for info --verbose (using --format json)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/info_test.exs",
+      "source_sha256": "9f42e9b96fa356dce11dbbd4d7f585bb854ed8efc9a9a7bfda79cb71925f017a"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should NOT report issues on --help",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should NOT report issues on integration_test_config fixture (using --debug)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should NOT report issues using list command",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should NOT report issues using list command (using --format json)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should NOT report issues using list command (using --ignore)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should NOT report issues using list command (using --only)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should NOT report issues using list command (using --strict)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should halt on integration_test_config fixture (using --foo)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should report issues using list command (using --all)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.ListTest",
+      "kind": "test",
+      "test": "it should report issues using list command on Credo itself with integration config file",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/list_test.exs",
+      "source_sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues on --help",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues on integration_test_config fixture",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues on integration_test_config fixture (using --debug)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues on integration_test_config fixture (using --strict)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues using suggest command",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues using suggest command (using --format json)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues using suggest command (using --ignore)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues using suggest command (using --only)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should NOT report issues using suggest command (using --strict)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should halt on integration_test_config fixture (using --foo)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should report issues using suggest command (using --all)",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.SuggestTest",
+      "kind": "test",
+      "test": "it should report issues using suggest command on Credo itself with integration config file",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/suggest_test.exs",
+      "source_sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6"
+    },
+    {
+      "module": "Credo.VersionTest",
+      "kind": "test",
+      "test": "it should NOT report issues on integration_test_config fixture",
+      "status": "EXCLUDED",
+      "reason": "slow_integration",
+      "source": "test/integration/version_test.exs",
+      "source_sha256": "3b2eb5bc4d0c63588b9fa95c9baa8a45a49eabaa2f766af24cc276cd965a7d2f"
+    }
+  ],
+  "tag_evidence": {
+    "mix.exs": {
+      "sha256": "9950698e46fff13db3517a504d17eb9485fbd611e07aff7c91792fa250242670",
+      "lines": [
+        {
+          "line": 161,
+          "text": "      test: \"test --exclude slow --include slow:disk_io\","
+        }
+      ]
+    },
+    "test/test_helper.exs": {
+      "sha256": "572fec793017e0c6bd04b39adc3af8c5a90461aad540bffa7be700d73fc9d8b7",
+      "lines": [
+        {
+          "line": 14,
+          "text": "exclude = Keyword.merge([to_be_implemented: true], check_version)"
+        },
+        {
+          "line": 16,
+          "text": "ExUnit.configure(exclude: exclude)"
+        }
+      ]
+    },
+    "test/credo/cli_test.exs": {
+      "sha256": "568d8c75e54fca6b35976f53f3b1f1401b6ea740908e922bbf325fe5ef43aa4f",
+      "lines": [
+        {
+          "line": 4,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/credo/code_test.exs": {
+      "sha256": "8250146399dcffde109ce177b665c3a282add68cb5074fceb11edaaf759f25f4",
+      "lines": [
+        {
+          "line": 303,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 313,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 326,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 336,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 349,
+          "text": "  @tag slow: :disk_io"
+        }
+      ]
+    },
+    "test/credo/sources_test.exs": {
+      "sha256": "16ff45f981f0ff5ccddcc194c93151db68d5547e3a9c99132ee901d334b5352e",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :disk_io"
+        }
+      ]
+    },
+    "test/credo/code/charlists_test.exs": {
+      "sha256": "f770ef81cd1944b59a1c413cbb64ef1e49692a3088c8df588b60af9d96d1e791",
+      "lines": [
+        {
+          "line": 91,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 101,
+          "text": "  @tag slow: :disk_io"
+        }
+      ]
+    },
+    "test/credo/code/strings_test.exs": {
+      "sha256": "4e6debab9a899e21d5b199a934d10bdda808427461be6b185dd55473bfd68257",
+      "lines": [
+        {
+          "line": 221,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 231,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 249,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 267,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 285,
+          "text": "  @tag slow: :disk_io"
+        }
+      ]
+    },
+    "test/credo/code/heredocs_test.exs": {
+      "sha256": "f53b4607edb5f9d9caef9e4ebda9f923187aa6b47b08bf6f13569120eee94f1e",
+      "lines": [
+        {
+          "line": 267,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 277,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 729,
+          "text": "  @tag slow: :disk_io"
+        }
+      ]
+    },
+    "test/credo/code/interpolation_helper_test.exs": {
+      "sha256": "0e3e365250fd297af6bbf13929f2a98fb9345a8fdfa7ff088870968f4eece65f",
+      "lines": [
+        {
+          "line": 539,
+          "text": "  @tag :to_be_implemented"
+        }
+      ]
+    },
+    "test/credo/code/scope_test.exs": {
+      "sha256": "7c541c026335d7dbfe628bd88705059df2df7adfcdd2e62c1e340a78c617a27e",
+      "lines": [
+        {
+          "line": 96,
+          "text": "  @tag :to_be_implemented"
+        }
+      ]
+    },
+    "test/credo/code/token_test.exs": {
+      "sha256": "2f56fd82e6742d5702ba1364ff9ccb008bba4a394b03152ef6af7c28cb6fa6ec",
+      "lines": [
+        {
+          "line": 180,
+          "text": "    @tag :to_be_implemented"
+        }
+      ]
+    },
+    "test/credo/code/sigils_test.exs": {
+      "sha256": "1e00aa3870810ccb8bae14f94efd41846e8abc18dd5ff2cc35be136084314b23",
+      "lines": [
+        {
+          "line": 180,
+          "text": "  @tag :to_be_implemented"
+        },
+        {
+          "line": 296,
+          "text": "  @tag slow: :disk_io"
+        },
+        {
+          "line": 308,
+          "text": "  @tag slow: :disk_io"
+        }
+      ]
+    },
+    "test/credo/check/refactor/regex_empty_character_classes_test.exs": {
+      "sha256": "71e625f267efb1f7db661f719ad1c9b127a47ce134735056f67e5314bbc387c0",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag :to_be_implemented"
+        }
+      ]
+    },
+    "test/credo/check/refactor/regex_multiple_spaces_test.exs": {
+      "sha256": "d161b531530633f68a85f4a88f6acb35f6819810ad6a8f7d8f8a45cae32049e1",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag :to_be_implemented"
+        }
+      ]
+    },
+    "test/credo/check/consistency/tabs_or_spaces_test.exs": {
+      "sha256": "36f916dd009899c0ae824506ef00cf9c0819047aa4277764bf9898d3f22737c8",
+      "lines": [
+        {
+          "line": 63,
+          "text": "  @tag :to_be_implemented"
+        },
+        {
+          "line": 85,
+          "text": "  @tag :to_be_implemented"
+        }
+      ]
+    },
+    "test/credo/check/consistency/parameter_pattern_matching/collector_test.exs": {
+      "sha256": "a637ada5b1e9399e4b7b5caa2db4407cb23464a077da6ac7bebc22c919b986a1",
+      "lines": [
+        {
+          "line": 28,
+          "text": "  @tag :to_be_implemented"
+        }
+      ]
+    },
+    "test/credo/check/warning/unreachable_code_test.exs": {
+      "sha256": "19329f77fd91b9a6f1b83d8d173563cc877ab89c6c548b5ba3b71918aa7ee920",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag :to_be_implemented"
+        }
+      ]
+    },
+    "test/integration/categories_test.exs": {
+      "sha256": "23ca847cf907128c85e2de2b557dea023cfcac9a8c0198cbed71f4d803e35133",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/gen_check_test.exs": {
+      "sha256": "0ca756b2d4856e6b87cee133d255550d6937204f4570105899f2f6aeca9ece79",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/help_test.exs": {
+      "sha256": "c7ff0494087435b055437374c1f1be7f00f70f20b979c7bd62dc4a662a46423b",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/explain_test.exs": {
+      "sha256": "af7d2e29455cd71bd5bd667272fe1dae4bb06973f623a336c3813840eb934abc",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/gen_config_test.exs": {
+      "sha256": "3879e5781ecd9fab5a529b7312d1a89c1a6154ba475f0ae4925d4eb681d2f1ce",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/info_test.exs": {
+      "sha256": "9f42e9b96fa356dce11dbbd4d7f585bb854ed8efc9a9a7bfda79cb71925f017a",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/diff_test.exs": {
+      "sha256": "26c97f3fdf16c59ba82296f63fa1bae8aa7a3b9fef46044ad27272f337c5f9a7",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/list_test.exs": {
+      "sha256": "84835a985e1524ac3fcb8a1b93fe6860124d05a37828dd8370ac97e7d777a638",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/suggest_test.exs": {
+      "sha256": "ac522c3422071972493d09667518b4f590a46c51d907e117f910929ffbeec3e6",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    },
+    "test/integration/version_test.exs": {
+      "sha256": "3b2eb5bc4d0c63588b9fa95c9baa8a45a49eabaa2f766af24cc276cd965a7d2f",
+      "lines": [
+        {
+          "line": 6,
+          "text": "  @moduletag slow: :integration"
+        }
+      ]
+    }
+  },
+  "policy": "Retain upstream defaults in a separately documented variant; freeze exact nonexecuted identities and statuses. Never score excluded/skipped as passed. No final sample promotion."
+}

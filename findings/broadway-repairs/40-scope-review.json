@@ -1,0 +1,25 @@
+{
+  "instance_id": "plataformatec__broadway-40",
+  "decision": "hold_specification_test_mismatch",
+  "method": "static review of pinned issue, interface, reference patch, test patch; prior runtime evidence retained",
+  "model_calls": 0,
+  "hashes": {
+    "problem_statement": "2307cc5513be73b3edb3ce1c9486b69efd034f3a509352d72b1acc6cb08e2202",
+    "interface": "0b3236e1c067bfafedcbcdb177ba893802beb489bda8aba4895bc13dff07621e",
+    "patch": "59955fa5852d83e82919f9193817edc3b9397afa2849d6d76b1e335f2bfbad8a",
+    "test_patch": "8df21bf6a945a4eff5febb82628bc85994f2308d08b801f5ff1b29e5f4b02383"
+  },
+  "specified": [
+    "Broadway.push_messages/2 delegates through a randomly selected producer",
+    "Broadway.Server.get_random_producer/1",
+    "Validate message format and acknowledger field"
+  ],
+  "additional_test_requirements": [
+    "Change batch callback exception failure text to due to an unhandled error",
+    "Handle malformed batch callback return values without crashing consumer",
+    "Keep consumer alive when the acknowledger callback raises"
+  ],
+  "scope_reason": "Validation of input message shape does not specify downstream callback failure recovery. Additional tests invoke the existing Producer.push_messages/helper rather than requiring the requested new wrapper. Reference patch separately changes consumer.ex.",
+  "runtime_caveat": "Prior repaired-test reference failed crash-batch selection at seed 7; this is independent of specification scope.",
+  "next_action": "Keep separate from scoring-ready variants. Any future rescue requires an explicitly revised agent-facing contract or a separately scoped evaluation, not silent expected-test changes."
+}

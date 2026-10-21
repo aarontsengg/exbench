@@ -110,3 +110,13 @@ no readiness warm-ups are used. Future agent workspaces must receive that same
 repair. This is a distinct repaired-production variant, not an unchanged
 upstream result or final sample promotion. See
 `findings/broadway-repairs/GRADER_V2.md` for evidence and reproduction.
+
+## Credo #1095 default-suite integration
+
+`rrrene__credo-1095--nested-default-suite-v1` passed empty/reference checks at
+seeds 42 and 7. It relocates the checkout without changing source/tests and
+requires 1,425 passing checks plus exactly 66 excluded and one skipped identity.
+`expected_nonexecuted` is verified separately: exclusions/skips never count as
+passes, and any new or changed nonexecution rejects the submission. Manifests
+without this field retain strict all-pass behavior. This variant uses
+module/kind/name identities. See `findings/credo-config/GRADER.md`.
