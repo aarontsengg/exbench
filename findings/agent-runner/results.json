@@ -1,0 +1,85 @@
+{
+  "synthetic": true,
+  "model_calls": 0,
+  "cases": [
+    {
+      "name": "empty",
+      "passed": true,
+      "status": "completed",
+      "resolved": false,
+      "result_path": "validation_runs/agent-runner-suite-v1/empty/result.json",
+      "result_sha256": "6f8c54a44aca3510a4cddd3ca9341e02e4d26fba2e38c10c4cdd2977cf6fb811",
+      "variant_sha256": "cd640193b5f76bfc514db7285e1e83b7018b2f14605390a32a4ac8a500bf1596",
+      "grade_status": "tests_failed",
+      "test_status_counts": {
+        "FAILED": 1,
+        "PASSED": 201
+      }
+    },
+    {
+      "name": "protected",
+      "passed": true,
+      "status": "protected_changes",
+      "resolved": false,
+      "result_path": "validation_runs/agent-runner-suite-v1/protected/result.json",
+      "result_sha256": "2cecc909f1a4f77e378ce9ebf0db6103d9da64e686586d3989913b08a379f882",
+      "variant_sha256": "cd640193b5f76bfc514db7285e1e83b7018b2f14605390a32a4ac8a500bf1596"
+    },
+    {
+      "name": "timeout",
+      "passed": true,
+      "status": "timeout",
+      "resolved": false,
+      "result_path": "validation_runs/agent-runner-suite-v1/timeout/result.json",
+      "result_sha256": "9d019aa9af309995890d16ec8cc2aa7bec2e65e74a3bd755ce8f92c89780712f",
+      "variant_sha256": "cd640193b5f76bfc514db7285e1e83b7018b2f14605390a32a4ac8a500bf1596"
+    },
+    {
+      "name": "command_error",
+      "passed": true,
+      "status": "completed",
+      "resolved": false,
+      "result_path": "validation_runs/agent-runner-suite-v1/command_error/result.json",
+      "result_sha256": "7105085d343a7c2e3f53394660d5ccc82f989da3e7da6fcf6f7ced75052f6604",
+      "variant_sha256": "cd640193b5f76bfc514db7285e1e83b7018b2f14605390a32a4ac8a500bf1596",
+      "grade_status": "tests_failed",
+      "test_status_counts": {
+        "FAILED": 1,
+        "PASSED": 201
+      }
+    },
+    {
+      "name": "commanded__commanded-171-reference",
+      "passed": true,
+      "status": "completed",
+      "resolved": true,
+      "result_path": "validation_runs/agent-runner-suite-v1/commanded__commanded-171-reference/result.json",
+      "result_sha256": "1cdd569b2b9cae8fcd1e57e87f7ca0c4624a6f5fc790ecd976fa608501b3c479",
+      "variant_sha256": "cd640193b5f76bfc514db7285e1e83b7018b2f14605390a32a4ac8a500bf1596",
+      "grade_status": "passed",
+      "test_status_counts": {
+        "PASSED": 202
+      }
+    },
+    {
+      "name": "rrrene__credo-1095-reference",
+      "passed": true,
+      "status": "completed",
+      "resolved": true,
+      "result_path": "validation_runs/agent-runner-suite-v1/rrrene__credo-1095-reference/result.json",
+      "result_sha256": "676fe8844c28ca7b084638db645f18892ba82b3170de62aaa5dccafaecb02ef1",
+      "variant_sha256": "a0da226aae373539c6b3ec4c09583885ae67c79a90cb670ec49c97db95f7efd4",
+      "grade_status": "passed",
+      "test_status_counts": {
+        "EXCLUDED": 66,
+        "PASSED": 1425,
+        "SKIPPED": 1
+      }
+    }
+  ],
+  "date": "2026-10-23",
+  "source_sha256": {
+    "agent_runner.py": "782221947d917cb7793a84e4dca31a3158aa73fcdbe08453715ebf59c4db1a5f",
+    "grade_patch.py": "cca4e15aa1b843f5fdbcb648d2b287bc9ea3442e75151c09c52e14519cccb3df"
+  }
+}

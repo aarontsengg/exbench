@@ -273,3 +273,20 @@ handling. Empty/reference controls pass at seeds 42 and 7 (two failures vs
 shared grader tests and four parser tests pass; saved Broadway v2 verdicts
 remain unchanged on replay. No final sample selection, paid calls or pushes.
 See findings/credo-config/GRADER.md. Progress-commit checkpoint.
+
+22 Oct 2026: shifted the next milestone toward a two-task model plumbing pilot
+(Commanded #171, Credo #1095) rather than waiting for all task repairs. Added
+allowlisted issue/interface exporter and leakage-field unit test; generated
+ignored local inputs, no model calls. MODEL_PILOT_READINESS.md records remaining
+agent execution adapter, isolated end-to-end fake-agent dry run, and explicit
+model/budget authorization. Pilot tasks are not a matched research pair; full
+study eligibility and alignment follow-up remain separate.
+
+## 22 October 2026 — scripted runner
+
+Built `agent_runner.py` and repeatable synthetic controls in `check_agent_runner.py`.
+Fresh pinned agent containers receive allowlisted input; commands and observations
+are captured, production diffs extracted on the host, and patches graded in fresh
+containers. No model calls. See `AGENT_RUNNER.md` and `MODEL_PILOT_READINESS.md`.
+Model/provider integration, image/extraction boundary review and enforced spending
+limits remain before real model runs; final research sample is still separate.
