@@ -87,8 +87,17 @@ def bounded_post(url, payload, headers, seconds, max_bytes=8 * 1024 * 1024):
 
 class Ledger:
     """Transactions serialize reservations across processes using the same ledger."""
-    def __init__(self, path, campaign_sha256=None):
+    def __init__(self, path, campaign_sha256=None, *, tasks=None, input_rate=None, output_rate=None,
+                 max_input=None, max_output=None, task_cap=None, campaign_cap=None):
         self.path = path
+        # Defaults are this module's OpenAI constants; other providers pass their own limits.
+        self.tasks = TASKS if tasks is None else tuple(tasks)
+        self.input_rate = INPUT_RATE if input_rate is None else input_rate
+        self.output_rate = OUTPUT_RATE if output_rate is None else output_rate
+        self.max_input = MAX_INPUT if max_input is None else max_input
+        self.max_output = MAX_OUTPUT if max_output is None else max_output
+        self.task_cap = TASK_CAP_NANO if task_cap is None else task_cap
+        self.campaign_cap = CAMPAIGN_CAP_NANO if campaign_cap is None else campaign_cap
         with sqlite3.connect(path) as db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
@@ -107,7 +116,7 @@ class Ledger:
                     raise AgentStop('ledger_campaign_mismatch')
 
     def begin(self, task):
-        if task not in TASKS:
+        if task not in self.tasks:
             raise AgentStop('task_not_authorized')
         try:
             with sqlite3.connect(self.path) as db:
@@ -117,16 +126,16 @@ class Ledger:
 
     def reserve(self, task, inputs, outputs):
         inputs, outputs = natural(inputs), natural(outputs)
-        if inputs > MAX_INPUT or outputs > MAX_OUTPUT:
+        if inputs > self.max_input or outputs > self.max_output:
             raise AgentStop('token_limit')
-        amount = inputs * INPUT_RATE + outputs * OUTPUT_RATE
+        amount = inputs * self.input_rate + outputs * self.output_rate
         with sqlite3.connect(self.path) as db:
             db.execute('BEGIN IMMEDIATE')
             if not db.execute('SELECT 1 FROM attempts WHERE task=?', (task,)).fetchone():
                 raise AgentStop('attempt_not_started')
             total = db.execute('SELECT COALESCE(SUM(amount),0) FROM charges').fetchone()[0]
             own = db.execute('SELECT COALESCE(SUM(amount),0) FROM charges WHERE task=?', (task,)).fetchone()[0]
-            if total + amount > CAMPAIGN_CAP_NANO or own + amount > TASK_CAP_NANO:
+            if total + amount > self.campaign_cap or own + amount > self.task_cap:
                 raise AgentStop('budget_limit')
             identifier = uuid.uuid4().hex
             db.execute('INSERT INTO charges VALUES (?,?,?,?,?,?)', (identifier, task, amount, inputs, outputs, 'reserved'))
@@ -141,7 +150,7 @@ class Ledger:
             row = db.execute('SELECT input_bound,output_bound,state,amount FROM charges WHERE id=?', (identifier,)).fetchone()
             if row is None or row[2] != 'reserved':
                 raise AgentStop('usage_exceeds_reservation_or_invalid_state')
-            actual = inputs * INPUT_RATE + outputs * OUTPUT_RATE
+            actual = inputs * self.input_rate + outputs * self.output_rate
             if inputs > row[0] or outputs > row[1]:
                 # The provider reported more usage than was reserved, so real spend happened.
                 # Record at least the reservation and at least the reported usage, then stop.

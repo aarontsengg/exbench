@@ -387,3 +387,8 @@ now on (no pushing). Claude's shell cannot reach Aaron's Docker; Aaron runs Dock
 Still open: live gate (`OpenAITransport.LIVE_ENABLED` is False), Aaron's check of official
 pricing, API key and account limit, explicit go-ahead and hash confirmation, pilot run,
 Anthropic and DeepSeek adapters, sample finalization. Live calls need Aaron's explicit say-so.
+
+## Update — 6 November 2026 (later): DeepSeek first
+Aaron decided to run only DeepSeek V4-Pro first (cheapest; also the model for repeat runs that measure noise).
+The OpenAI pilot is paused, not abandoned; its hash (7c12cf84...) is stale because the shared ledger code
+changed. DeepSeek adapter, launcher and tests are in place with the live gate off; see `DEEPSEEK_PILOT.md`.
