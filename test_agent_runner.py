@@ -29,6 +29,30 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 unpack_snapshot(stream.getvalue())
 
+    def test_checkout_archive_normalization(self):
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode='w') as archive:
+            for name, data, mode in [('./lib/a.ex', b'a\n', 0o644), ('./lib/run.sh', b'#!/bin/sh\n', 0o755),
+                                     ('./deps/x/y.ex', b'ignored', 0o644), ('./_build/z', b'ignored', 0o644),
+                                     ('./.git/config', b'ignored', 0o644)]:
+                item = tarfile.TarInfo(name)
+                item.size = len(data)
+                item.mode = mode
+                archive.addfile(item, io.BytesIO(data))
+        files = unpack_snapshot(stream.getvalue(), checkout_archive=True)
+        self.assertEqual(sorted(files), ['lib/a.ex', 'lib/run.sh'])
+        self.assertEqual(files['lib/run.sh'], (True, b'#!/bin/sh\n'))
+        self.assertEqual(files['lib/a.ex'][0], False)
+
+    def test_nested_git_metadata_rejected(self):
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode='w') as archive:
+            item = tarfile.TarInfo('lib/vendor/.git/config')
+            item.size = 1
+            archive.addfile(item, io.BytesIO(b'x'))
+        with self.assertRaises(ValueError):
+            unpack_snapshot(stream.getvalue(), checkout_archive=True)
+
 
 if __name__ == '__main__':
     unittest.main()

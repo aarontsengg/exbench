@@ -62,3 +62,12 @@ controls. See `AGENT_RUNNER.md` for usage, evidence and prototype boundaries.
 This completes the initial scripted plumbing, not the interactive provider adapter,
 spend guard or adversarial isolation review. The exported plan's
 `agent_runner_ready: false` remains appropriate for real model execution.
+
+## OpenAI controller implementation checkpoint
+
+Added the Responses-style controller, shared persistent $5/task and $10/campaign
+budget ledger, and fake-provider end-to-end test. Twenty unit tests and the Docker
+controller-to-grader check pass, with zero live API/model calls. See
+`OPENAI_PILOT.md` for exact limits, evidence and remaining release gates.
+Live transport remains disabled pending workspace review and a reviewed launch path;
+this is offline validation, not model evaluation or proof of real API compatibility.

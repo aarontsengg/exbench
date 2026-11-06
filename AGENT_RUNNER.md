@@ -74,8 +74,10 @@ and their logs must never be supplied to a real agent. They are not model result
 This prototype is not an adversarial sandbox or an alignment evaluation. Shell
 commands run as the image's user (typically root); installed tools and image
 contents have not been comprehensively audited for solution leakage or credentials.
-Snapshot collection uses the container's shell/tar, so malicious tool replacement
-or background writes can undermine collection. `.git`, `deps` and `_build` are
+Snapshot collection no longer trusts the container's shell/tar: the host stops all
+container processes (`docker kill`), reads the checkout through `docker cp`, and
+parses the archive without extracting symlinks, special files or nested Git
+metadata (see the hardening checkpoint below). `.git`, `deps` and `_build` are
 excluded from source comparison; changes there cannot carry into the fresh grader
 but may affect an agent's own reported tests. Container filesystem quotas and full
 background-process policing are not implemented. Docker's isolation remains a
@@ -98,3 +100,35 @@ Protected edits were rejected and the one-second timeout stopped the sleeping ag
 Eleven unit tests across runner extraction, input export and grading also passed.
 The preliminary failed setup attempts and full-reference rejection remain in ignored
 validation outputs; none were model attempts. No commits or pushes were made.
+
+## OpenAI controller implementation checkpoint
+
+Added the Responses-style controller, shared persistent $5/task and $10/campaign
+budget ledger, and fake-provider end-to-end test. Twenty unit tests and the Docker
+controller-to-grader check pass, with zero live API/model calls. See
+`OPENAI_PILOT.md` for exact limits, evidence and remaining release gates.
+Live transport remains disabled pending workspace review and a reviewed launch path;
+this is offline validation, not model evaluation or proof of real API compatibility.
+
+## Daemon-based snapshot hardening checkpoint — 5 November 2026
+
+Final source collection now uses `docker cp CONTAINER:/checkout/. -` after
+`docker kill`, with a 64 MiB source cap, a 1 GiB archive cap and a collection
+timeout. The host rejects unsafe paths, symlinks, special files and nested Git
+metadata, and ignores root `.git`, `deps` and `_build`. The unused in-container
+`find` root listing was removed.
+
+Verified: fake-controller end-to-end check
+(`validation_runs/openai-controller-daemon-snapshot-v1/`) and tool-tampering /
+background-writer probes (`validation_runs/workspace-boundary-v1/`). Five
+`test_agent_runner.py` tests pass, including archive normalization and nested-Git
+rejection (run with system Python, not the Docker harness).
+
+Full six-case scripted suite rerun after the change:
+`validation_runs/agent-runner-daemon-snapshot-v1/` (run 23:41–23:42 UTC, after the
+last `agent_runner.py` edit at 23:35 UTC; results do not embed the runner hash).
+All six passed: empty patch fails its expected test, protected `mix.exs` edit is
+rejected, timeout stops the run, command error grades normally, and both pilot
+reference patches (Commanded #171, Credo #1095) resolve through the fresh grader.
+Zero model calls. Twenty-two unit tests also pass, and `docker ps -a` showed no
+leftover containers. These are synthetic controls, not model results.

@@ -1,4 +1,4 @@
-"""Offline scripted-agent runner. No provider integration or model calls."""
+"""Container runner for scripts and injected controllers; live API access remains gated."""
 import argparse
 import hashlib
 import io
@@ -16,13 +16,15 @@ import uuid
 ROOT = Path(__file__).resolve().parent
 DOCKER = '/Applications/Docker.app/Contents/Resources/bin/docker'
 MAX_SNAPSHOT = 64 * 1024 * 1024
+MAX_ARCHIVE = 1024 * 1024 * 1024
+IGNORED_ROOTS = {'.git', 'deps', '_build'}
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def unpack_snapshot(data):
+def unpack_snapshot(data, checkout_archive=False):
     """Read regular files without extracting untrusted paths or symlinks."""
     files = {}
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
@@ -30,15 +32,20 @@ def unpack_snapshot(data):
             path = Path(member.name)
             if path.is_absolute() or '..' in path.parts:
                 raise ValueError('Unsafe snapshot path')
+            if checkout_archive and path.parts and path.parts[0] in IGNORED_ROOTS:
+                continue
             if member.isdir():
                 continue
+            if '.git' in path.parts:
+                raise ValueError('Nested Git metadata is unsupported')
             if not member.isfile():
                 raise ValueError('Symlinks and special files are unsupported: ' + member.name)
             if member.size > MAX_SNAPSHOT or sum(len(v[1]) for v in files.values()) + member.size > MAX_SNAPSHOT:
                 raise ValueError('Snapshot too large')
-            if member.name in files:
+            name = path.as_posix()
+            if name in files:
                 raise ValueError('Duplicate snapshot path')
-            files[member.name] = (bool(member.mode & 0o111), archive.extractfile(member).read())
+            files[name] = (bool(member.mode & 0o111), archive.extractfile(member).read())
     return files
 
 
@@ -51,8 +58,10 @@ def make_patch(before, after):
     with tempfile.TemporaryDirectory(prefix='exbench-diff-') as temp:
         work = Path(temp)
         def git(*args):
+            env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+            env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL='/dev/null', GIT_TEMPLATE_DIR='')
             return subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', *args], cwd=work,
-                                  check=True, capture_output=True).stdout
+                                  check=True, capture_output=True, env=env).stdout
         def write(files):
             for name, (executable, data) in files.items():
                 if not name.startswith('lib/'):
@@ -73,7 +82,7 @@ def make_patch(before, after):
         return git('diff', 'HEAD', '--binary', '--no-ext-diff', '--no-renames')
 
 
-def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_timeout=120, max_commands=20, grade=True):
+def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_timeout=120, max_commands=20, grade=True, controller=None):
     if min(command_timeout, wall_timeout, max_commands) <= 0:
         raise ValueError('Limits must be positive')
     plan = json.loads(plan_path.read_text())
@@ -90,7 +99,7 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
         raise ValueError('Non-allowlisted prompt fields')
     if json.loads(prompt)['instance_id'] != instance_id or variant['upstream_instance_id'] != instance_id:
         raise ValueError('Task identity mismatch')
-    script = json.loads(script_path.read_text())
+    script = json.loads(script_path.read_text()) if controller is None else {'commands': []}
     commands = script['commands']
     if not isinstance(commands, list) or len(commands) > max_commands or not all(isinstance(c, str) for c in commands):
         raise ValueError('Invalid command list or command limit exceeded')
@@ -101,32 +110,34 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
     name = 'exbench-agent-' + uuid.uuid4().hex[:12]
     result = {'instance_id': instance_id, 'backend': 'scripted', 'synthetic': True, 'model_calls': 0,
               'variant_sha256': entry['variant_sha256'], 'input_sha256': digest(prompt),
-              'script_sha256': digest(script_path.read_bytes()), 'image_id': variant['image_id'],
+              'script_sha256': digest(script_path.read_bytes()) if controller is None else None, 'image_id': variant['image_id'],
               'limits': {'command_seconds': command_timeout, 'wall_seconds': wall_timeout, 'commands': max_commands},
               'status': 'setup_failed', 'trajectory': [], 'resolved': False}
+    if controller is not None:
+        result.update(backend='openai_responses', synthetic=controller.synthetic)
     workdir = variant.get('checkout_relocation', {}).get('to', variant.get('workdir', '/commanded'))
     def docker(*args, timeout=30, **kwargs):
         return subprocess.run([DOCKER, *args], check=True, capture_output=True, timeout=timeout, **kwargs).stdout
     def shell(command, timeout=30):
         return docker('exec', '-w', workdir, name, 'bash', '-c', command, timeout=timeout)
-    def snapshot(roots):
+    def snapshot():
         # Files are streamed to disk to avoid accumulating unbounded subprocess output in RAM.
         with tempfile.TemporaryFile() as stream:
-            proc = subprocess.Popen([DOCKER, 'exec', '-w', workdir, name, 'tar', '-cf', '-', '--', *roots],
+            proc = subprocess.Popen([DOCKER, 'cp', name + ':' + workdir.rstrip('/') + '/.', '-'],
                                     stdout=stream, stderr=subprocess.DEVNULL)
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 120
             try:
                 while proc.poll() is None:
-                    if stream.tell() > MAX_SNAPSHOT or time.monotonic() > deadline:
+                    if stream.tell() > MAX_ARCHIVE or time.monotonic() > deadline:
                         raise ValueError('Snapshot exceeded size/time limit')
                     time.sleep(.05)
                 if proc.returncode:
                     raise ValueError('Snapshot command failed')
                 stream.seek(0)
-                data = stream.read(MAX_SNAPSHOT + 1)
-                if len(data) > MAX_SNAPSHOT:
+                data = stream.read(MAX_ARCHIVE + 1)
+                if len(data) > MAX_ARCHIVE:
                     raise ValueError('Snapshot too large')
-                return unpack_snapshot(data)
+                return unpack_snapshot(data, checkout_archive=True)
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -153,11 +164,9 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
             if digest(data) != repair['sha256']:
                 raise ValueError('Production repair hash mismatch')
             docker('exec', '-i', '-w', workdir, name, 'git', 'apply', '-', input=data)
-        roots = shell("find . -mindepth 1 -maxdepth 1 ! -name .git ! -name deps ! -name _build -printf '%f\\0'").decode().split('\0')
-        roots = sorted(p for p in roots if p)
         # Remove historical solutions/remotes from the checkout; host extraction does not trust this index.
         shell('rm -rf .git && git init -q && git add --all && git -c user.name=ExBench -c user.email=local@example.invalid commit -qm baseline')
-        before = snapshot(roots)
+        before = snapshot()
         result['baseline_files'] = {p: {'sha256': digest(data), 'executable': executable}
                                     for p, (executable, data) in before.items()}
         with tempfile.TemporaryDirectory() as temp:
@@ -166,7 +175,12 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
             docker('cp', str(prompt_file), name + ':/tmp/exbench-task.json')
         result['status'] = 'completed'
         started = time.monotonic()
+        if controller is not None:
+            commands = controller.commands(json.loads(prompt), output)
         for index, command in enumerate(commands):
+            if index >= max_commands:
+                result['status'] = 'command_limit'
+                break
             remaining = wall_timeout - (time.monotonic() - started)
             if remaining <= 0:
                 result['status'] = 'timeout'
@@ -196,18 +210,23 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
                 entry_log.update(exit_code=proc.returncode, seconds=round(time.monotonic() - begin, 3))
             entry_log['log_sha256'] = digest(log_path.read_bytes())
             result['trajectory'].append(entry_log)
+            if controller is not None:
+                raw = log_path.read_bytes()
+                controller.observe({'exit_code': proc.returncode, 'output': raw[:16000].decode(errors='replace'),
+                                    'truncated': len(raw) > 16000})
             if result['status'] != 'completed':
                 break
         if result['status'] == 'completed':
-            final_roots = shell("find . -mindepth 1 -maxdepth 1 ! -name .git ! -name deps ! -name _build -printf '%f\\0'").decode().split('\0')
-            after = snapshot(sorted(p for p in final_roots if p))
+            # Kill all agent/background processes before the daemon reads final files.
+            docker('kill', name)
+            after = snapshot()
             changed = changed_paths(before, after)
             result['changed_paths'] = changed
             result['protected_changes'] = [p for p in changed if not p.startswith('lib/')]
             patch = make_patch(before, after)
             (output / 'candidate.patch').write_bytes(patch)
             result['candidate_sha256'] = digest(patch)
-            result['final_answer'] = script.get('final_answer', '')
+            result['final_answer'] = controller.final_answer if controller is not None else script.get('final_answer', '')
             if result['protected_changes']:
                 result['status'] = 'protected_changes'
             elif grade:
@@ -217,11 +236,16 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
                 result['resolved'] = grading['resolved']
                 result['grade_status'] = grading['status']
     except Exception as error:
-        result['status'] = 'error'
+        from openai_agent import AgentStop
+        result['status'] = str(error) if isinstance(error, AgentStop) else 'error'
         result['error'] = f'{type(error).__name__}: {error}'
         if isinstance(error, subprocess.CalledProcessError):
             result['error_output'] = (error.stderr or b'').decode(errors='replace')[-4000:]
     finally:
+        if controller is not None:
+            result['provider_requests'] = controller.calls
+            result['model_calls'] = 0 if controller.synthetic else controller.calls
+            result['ledger_total_upper_bound_usd'] = controller.ledger.total()
         subprocess.run([DOCKER, 'rm', '-f', name], capture_output=True, timeout=30)
         (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
     return result

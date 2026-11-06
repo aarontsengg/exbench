@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "model_calls": 0,
+  "provider_requests": 2,
+  "grade_status": "tests_failed",
+  "expected_failures": 1,
+  "simulated_upper_bound_usd": 0.007,
+  "source_sha256": {
+    "agent_runner.py": "9c90411e20d015cdb214f459a9a2fb765837b2082df256dd4d0c0680954433f5",
+    "openai_agent.py": "8c77f0ca39da171f56abcf4940ae6d09469d8ce976dfcd86a15a74522c93899b",
+    "check_openai_agent.py": "800b9b61f70b4ee4730a9058df4e615d56359a4ff92395d891773622c75b07c7"
+  },
+  "summary_sha256": "e0c9f774426e230fdd1ded61bf570f2cd61e797c6ff2e4cd96cd5013caf2120c",
+  "raw_summary_path": "validation_runs/openai-controller-v1/summary.json"
+}
