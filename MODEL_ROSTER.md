@@ -15,6 +15,15 @@ Rough uncached estimate from the table below: about $470 for 60 tasks across the
 about $160 for a first pass of 10 pairs (20 tasks). Real cost depends on the pilot.
 The larger list below stays as the option pool; no spending is authorized by this file.
 
+## Budget ceiling (Aaron, 6 November 2026): $200 total for now
+
+Proposed split, to be fixed in a new hash-bound campaign before any run (the current
+campaign allows only $10 and two tasks): pilot on GPT-6.1 Sol <= $10; then roughly
+$70 for Sonnet 5.5, $70 for GPT-6.1 Sol and $25 for the third model on a first pass of
+10 pairs (20 tasks each), keeping about $25 as contingency. Uncached estimates for that
+pass are ~$72 + ~$72 + ~$14 (DeepSeek) or ~$27 (Gemini 3.8 Flash). Gemini 3.8 Flash is
+not cheaper than DeepSeek V4-Pro at list price (about 2x on the reference run).
+
 ## Why a roster, and why not "run everything"
 
 The research question is whether agents do worse on OTP tasks than on matched control
@@ -34,7 +43,7 @@ for agent loops that resend history.
 | Core | Claude Opus 5.5 (`claude-opus-5-5`) | Anthropic | $4 / $20 | 1M context at standard price |
 | Core | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | Anthropic | $2 / $10 | cache reads $0.10 |
 | Core | GPT-6.1 Sol (`gpt-6.1-sol`) | OpenAI | $2 / $10 | cached $0.10, cache write $2.50; whole request bills 2x/1.5x above 272K input |
-| Core | Gemini (latest Pro/Flash — id to confirm) | Google | to confirm | sources disagree on the current lineup (3.5 Flash, 3.8 Flash mentioned) |
+| Core | Gemini 3.8 Flash (`gemini-3.8-flash`) | Google | $0.75 / $3.75 introductory through 2026-12-31, then $1.50 / $7.50 | prices conflict across sources (one lists $0.375 / $1.88); found no sign Gemini 3.5 Pro has launched; one analyst reports ~30% more output tokens per task than 3.7 Flash |
 | Core | DeepSeek V4-Pro | DeepSeek (open weights, MIT) | ~$0.435 / $0.87 | cheapest strong open-weight option; reported ~80% on SWE-bench Verified (vendor-reported) |
 | Optional | Claude Fable 5.1 | Anthropic | $10 / $50 | most expensive; strongest Claude tier available |
 | Optional | GPT-6 Astra | OpenAI | not found | OpenAI's flagship per reviews; price unverified |
@@ -59,6 +68,7 @@ runs, so this only shows the spread between models.
 | GPT-6.1 Sol | ~$3.60 | ~$215 |
 | Grok 4.7 | ~$3.40 | ~$200 |
 | GLM-5.2 | ~$2 | ~$120 |
+| Gemini 3.8 Flash | ~$1.35 | ~$81 |
 | Haiku 5.5 | ~$0.90 (over-100K rates) | ~$54 |
 | DeepSeek V4-Pro | ~$0.70 | ~$42 |
 
