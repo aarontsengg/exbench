@@ -90,3 +90,42 @@ launcher, output-token limit decision (4096 may truncate medium reasoning),
 verification of model name, rates and API schema against current docs, content-level
 image review, and explicit spend authorization. The dated-snapshot model-name
 pattern is an assumption to check against the API.
+
+## Deadline, campaign binding and launcher — 5 November 2026
+
+**Total request deadline.** `bounded_post` replaces urllib. Every blocking socket call
+gets only the time remaining, so one request cannot outlive its deadline by being
+fed bytes slowly (a local test server that drips one byte per 0.2 s is cut off on
+time). It follows no redirects, requires https (plain http only to localhost for
+tests), caps the response at 8 MiB, and turns HTTP errors and bad JSON into controlled
+stops. DNS lookup time is not bounded by it. The controller passes
+`min(90 s, wall time left)` as each request's total allowance.
+
+**Campaign-bound ledger.** `Ledger(path, campaign_sha256)` records the campaign hash on
+first use and refuses any other campaign afterwards. The live gate is now the code
+constant `OpenAITransport.LIVE_ENABLED = False`; enabling it is a reviewed code change.
+
+**Launcher.** `launch_pilot.py show` prints the exact campaign and its hash; `run`
+requires `--confirm-campaign-sha256` equal to that hash, the live gate enabled, the key
+in host variable `OPENAI_API_KEY` (removed from the environment before any subprocess
+starts), a fresh output path, and the fixed ledger `campaigns/openai-pilot-v1/ledger.sqlite`
+(git-ignored). The hash covers the model, limits, rates, task input hashes, evaluator
+plan hash and the hashes of `openai_agent.py`, `agent_runner.py`, `grade_patch.py`,
+`prepare_agent_pilot.py` and `launch_pilot.py`, with the ledger path stored relative so
+the hash matches on any machine. Deleting the ledger still resets local history: it is
+not an account-wide cap.
+
+**API documentation check (5 November 2026).** Official OpenAI pages could not be
+fetched from the research environment, so these come from third-party summaries and
+must be rechecked on the official pricing page before spending:
+- Model id `gpt-6.1-sol`; list price $2.00 per M input, $10.00 per M output, $0.10 per
+  M cached input, $2.50 per M cache writes. Above 272K input tokens the whole request
+  bills at 2x input/cache rates and 1.5x output. The accounting rates ($2.50 / $10.00)
+  and the 200K input cap are consistent with this and conservative.
+- `POST /v1/responses/input_tokens` exists and returns `input_tokens`.
+- `max_output_tokens` includes reasoning tokens; hitting it gives `status: incomplete`
+  with reason `max_output_tokens`, possibly with no visible message, and is still billed.
+  4096 may therefore stop medium-effort runs early. Unresolved: raise it (about 16K) or not.
+- Not confirmed: that `service_tier: "default"` is the accepted standard-tier value,
+  the dated-snapshot model-name pattern, the token-count endpoint being unbilled, and
+  that the count endpoint accepts encrypted reasoning items.

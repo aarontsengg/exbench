@@ -2,10 +2,11 @@
 
 Prices are conservative accounting bounds, not invoice estimates. No SDK retries.
 """
+import http.client
 import json
 import sqlite3
 import time
-import urllib.request
+import urllib.parse
 import uuid
 
 MODEL = 'gpt-6.1-sol'
@@ -15,6 +16,11 @@ OUTPUT_RATE = 10000
 MAX_INPUT = 200000  # below the 272K long-context price threshold
 MAX_OUTPUT = 4096
 TASKS = ('commanded__commanded-171', 'rrrene__credo-1095')
+TASK_CAP_NANO = 5_000_000_000       # $5 per task
+CAMPAIGN_CAP_NANO = 10_000_000_000  # $10 for the whole campaign
+MAX_TURNS = 30
+WALL_SECONDS = 1200
+REQUEST_SECONDS = 90                 # total time allowed for any single API request
 TOOL = {'type': 'function', 'name': 'shell', 'description': 'Run a shell command in the task repository.',
         'strict': True, 'parameters': {'type': 'object', 'properties': {'command': {'type': 'string'}},
                                        'required': ['command'], 'additionalProperties': False}}
@@ -30,16 +36,75 @@ def natural(value):
     return value
 
 
+def bounded_post(url, payload, headers, seconds, max_bytes=8 * 1024 * 1024):
+    """POST JSON with a hard *total* deadline.
+
+    urllib's timeout only limits each wait for network data, so a server that drips
+    bytes could keep a request alive far longer. Here every blocking socket call is
+    given only the time that is left, so the whole exchange (after DNS lookup) ends by
+    the deadline. Redirects are never followed and https is required (plain http only
+    to localhost, for tests).
+    """
+    parts = urllib.parse.urlsplit(url)
+    local = parts.hostname in ('127.0.0.1', 'localhost')
+    if parts.scheme != 'https' and not (parts.scheme == 'http' and local):
+        raise ValueError('Only https (or http to localhost) is allowed')
+    deadline = time.monotonic() + seconds
+
+    def left():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise AgentStop('request_deadline')
+        return remaining
+    factory = http.client.HTTPSConnection if parts.scheme == 'https' else http.client.HTTPConnection
+    conn = factory(parts.hostname, parts.port, timeout=left())
+    try:
+        target = parts.path + ('?' + parts.query if parts.query else '')
+        conn.request('POST', target, body=json.dumps(payload).encode(), headers=headers)
+        sock = conn.sock  # keep a handle: the connection object drops it on 'Connection: close'
+        sock.settimeout(left())
+        response = conn.getresponse()
+        if response.status != 200:
+            raise AgentStop(f'provider_http_{response.status}')
+        data = bytearray()
+        while True:
+            sock.settimeout(left())
+            chunk = response.read1(65536)
+            if not chunk:
+                break
+            data += chunk
+            if len(data) > max_bytes:
+                raise AgentStop('provider_output_limit')
+        try:
+            return json.loads(bytes(data))
+        except ValueError:
+            raise AgentStop('provider_invalid_json') from None
+    except TimeoutError:
+        raise AgentStop('request_deadline') from None
+    finally:
+        conn.close()
+
+
 class Ledger:
     """Transactions serialize reservations across processes using the same ledger."""
-    def __init__(self, path):
+    def __init__(self, path, campaign_sha256=None):
         self.path = path
         with sqlite3.connect(path) as db:
             db.executescript('''
+                CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
                 CREATE TABLE IF NOT EXISTS attempts(task TEXT PRIMARY KEY);
                 CREATE TABLE IF NOT EXISTS charges(id TEXT PRIMARY KEY, task TEXT,
                   amount INTEGER, input_bound INTEGER, output_bound INTEGER, state TEXT);
             ''')
+        if campaign_sha256 is not None:
+            # A ledger belongs to exactly one reviewed campaign; reusing it for another is refused.
+            with sqlite3.connect(path) as db:
+                db.execute('BEGIN IMMEDIATE')
+                row = db.execute("SELECT value FROM meta WHERE key='campaign_sha256'").fetchone()
+                if row is None:
+                    db.execute("INSERT INTO meta VALUES ('campaign_sha256', ?)", (campaign_sha256,))
+                elif row[0] != campaign_sha256:
+                    raise AgentStop('ledger_campaign_mismatch')
 
     def begin(self, task):
         if task not in TASKS:
@@ -61,7 +126,7 @@ class Ledger:
                 raise AgentStop('attempt_not_started')
             total = db.execute('SELECT COALESCE(SUM(amount),0) FROM charges').fetchone()[0]
             own = db.execute('SELECT COALESCE(SUM(amount),0) FROM charges WHERE task=?', (task,)).fetchone()[0]
-            if total + amount > 10_000_000_000 or own + amount > 5_000_000_000:
+            if total + amount > CAMPAIGN_CAP_NANO or own + amount > TASK_CAP_NANO:
                 raise AgentStop('budget_limit')
             identifier = uuid.uuid4().hex
             db.execute('INSERT INTO charges VALUES (?,?,?,?,?,?)', (identifier, task, amount, inputs, outputs, 'reserved'))
@@ -94,33 +159,29 @@ class Ledger:
 
 class OpenAITransport:
     synthetic = False
+    # Release gate: flipping this is a reviewed code change, never a runtime option.
+    LIVE_ENABLED = False
+    BASE_URL = 'https://api.openai.com/v1/'
 
     def __init__(self, api_key):
-        # Deliberate release gate: no live CLI until workspace audit + exact pilot approval.
-        raise AgentStop('live_calls_disabled_pending_workspace_review')
+        if not self.LIVE_ENABLED:
+            raise AgentStop('live_calls_disabled_pending_workspace_review')
+        if not isinstance(api_key, str) or not api_key:
+            raise AgentStop('missing_api_key')
+        self.api_key = api_key
 
     def post(self, route, payload, timeout):
+        """`timeout` is the total number of seconds this one request may take."""
         if route not in ('responses', 'responses/input_tokens'):
             raise ValueError('Unsupported API route')
-        request = urllib.request.Request('https://api.openai.com/v1/' + route,
-            data=json.dumps(payload).encode(), headers={'Authorization': 'Bearer ' + self.api_key,
-                                                       'Content-Type': 'application/json'})
-        # No redirects to arbitrary endpoints and no automatic retries.
-        class NoRedirect(urllib.request.HTTPRedirectHandler):
-            def redirect_request(self, *args, **kwargs):
-                return None
-        opener = urllib.request.build_opener(NoRedirect)
-        with opener.open(request, timeout=timeout) as response:
-            data = response.read(8 * 1024 * 1024 + 1)
-            if len(data) > 8 * 1024 * 1024:
-                raise AgentStop('provider_output_limit')
-            return json.loads(data)
+        headers = {'Authorization': 'Bearer ' + self.api_key, 'Content-Type': 'application/json'}
+        return bounded_post(self.BASE_URL + route, payload, headers, timeout)
 
 
 class OpenAIController:
     """One shell call per response; full conversation remains host-side."""
-    def __init__(self, transport, ledger, task, max_turns=30, wall_seconds=1200):
-        if not 1 <= max_turns <= 30 or not 0 < wall_seconds <= 1200:
+    def __init__(self, transport, ledger, task, max_turns=MAX_TURNS, wall_seconds=WALL_SECONDS):
+        if not 1 <= max_turns <= MAX_TURNS or not 0 < wall_seconds <= WALL_SECONDS:
             raise ValueError('Invalid controller limits')
         self.transport, self.ledger, self.task = transport, ledger, task
         self.max_turns, self.wall_seconds = max_turns, wall_seconds
@@ -143,7 +204,7 @@ class OpenAIController:
                 left = self.wall_seconds - (time.monotonic() - started)
                 if left <= 0:
                     raise AgentStop('wall_limit')
-                return min(90, left)
+                return min(REQUEST_SECONDS, left)
             count_request = {'model': MODEL, 'input': history, 'tools': [TOOL]}
             count = self.transport.post('responses/input_tokens', count_request, remaining())['input_tokens']
             count = natural(count)
