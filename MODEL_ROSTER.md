@@ -110,3 +110,10 @@ chosen host (and then the host's price and reliability apply).
 2. Build the shared adapter interface; add Claude and one OpenAI-compatible host.
 3. Finalize the 30-pair sample and protocol.
 4. Run the core five; add optional models only if budget remains.
+
+## Eval-quality plan — 6 November 2026
+See `EVAL_PRINCIPLES.md`. Budget effect: repeated attempts are run on the cheapest model
+(DeepSeek) on the pilot tasks first; main-run attempts per task are decided after the
+pilot's noise and difficulty results. Official pricing for gpt-6.1-sol ($2/$10 per M,
+cache write $2.50) was checked on OpenAI's pricing page on 6 November 2026 (short-context
+table only; long-context and API field details still unverified).
