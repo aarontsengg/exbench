@@ -20,7 +20,7 @@ from openai_agent import (CAMPAIGN_CAP_NANO, INPUT_RATE, MAX_INPUT, MAX_OUTPUT, 
 ROOT = Path(__file__).resolve().parent
 PLAN = Path('validation_inputs/agent-pilot-v1/evaluator_plan.json')
 LEDGER = Path('campaigns/openai-pilot-v1/ledger.sqlite')
-COMMAND_SECONDS = 30  # per agent shell command, as exercised by the offline controller checks
+COMMAND_SECONDS = 120  # per agent shell command; 30 was too short for a full Credo suite under emulation (unmeasured)
 BOUND_FILES = ['openai_agent.py', 'agent_runner.py', 'grade_patch.py', 'prepare_agent_pilot.py', 'launch_pilot.py']
 KEY_VARIABLE = 'OPENAI_API_KEY'
 

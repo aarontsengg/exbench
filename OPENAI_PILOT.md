@@ -129,3 +129,12 @@ must be rechecked on the official pricing page before spending:
 - Not confirmed: that `service_tier: "default"` is the accepted standard-tier value,
   the dated-snapshot model-name pattern, the token-count endpoint being unbilled, and
   that the count endpoint accepts encrypted reasoning items.
+
+## Limits changed before the pilot — 6 November 2026
+
+Per-request output limit raised from 4096 to 16384 tokens, because reasoning tokens count
+toward it and a low limit can end a turn with no usable answer while still being billed.
+Reserved worst case per turn is now about $0.66. Per-command time limit raised from 30 s
+to 120 s because a full Credo suite under emulation may exceed 30 s (not yet timed).
+Both change the campaign hash. The output-limit and timeout values are untested against
+the live API.
