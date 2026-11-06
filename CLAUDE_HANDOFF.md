@@ -371,3 +371,19 @@ in the handoff. Do not add the 429 MB dataset or large raw logs to Git.
 
 This handoff summarizes code and local evidence; it does not certify a completed
 security audit, live API compatibility, final sample eligibility, or model results.
+
+## Update — 6 November 2026 (supersedes "Immediate next step" above)
+
+Done and committed: daemon-snapshot hardening verified (six-case suite passed in
+`validation_runs/agent-runner-daemon-snapshot-v1/`, both pilot references resolve);
+controller fixes (overrun accounting, model identity, malformed arguments); total request
+deadline (`bounded_post`); campaign-bound ledger; gated host-only `launch_pilot.py`;
+image content audit (`validation_runs/pilot-image-content-audit-v2.json`, no leak signs);
+draft `MODEL_ROSTER.md`. 41 unit tests pass on Aaron's Mac.
+Decisions: model set GPT-6.1 Sol, Claude Sonnet 5.5, DeepSeek V4-Pro; total ceiling $200
+for now; pilot limits 16,384 output tokens and 120 s per command. Current pilot campaign
+hash starts 7c12cf84 (see `python launch_pilot.py show`). Aaron said commits are fine from
+now on (no pushing). Claude's shell cannot reach Aaron's Docker; Aaron runs Docker commands.
+Still open: live gate (`OpenAITransport.LIVE_ENABLED` is False), Aaron's check of official
+pricing, API key and account limit, explicit go-ahead and hash confirmation, pilot run,
+Anthropic and DeepSeek adapters, sample finalization. Live calls need Aaron's explicit say-so.

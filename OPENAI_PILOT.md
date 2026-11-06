@@ -138,3 +138,19 @@ Reserved worst case per turn is now about $0.66. Per-command time limit raised f
 to 120 s because a full Credo suite under emulation may exceed 30 s (not yet timed).
 Both change the campaign hash. The output-limit and timeout values are untested against
 the live API.
+
+## Image content audit — 6 November 2026
+
+`validation_runs/pilot-image-content-audit-v2.json` (evaluator-only; net-new patch lines
+only, exact stripped-line matching, text files only). Result: no sign that the fix or the
+hidden tests are in either image.
+- Commanded #171: 1 of 11 net-new fix lines matched, in two source files; it is the generic
+  pattern `%RecordedEvent{event_number: event_number} = event`. 14 files matched one generic
+  net-new test line each (for example a `use ...ProcessManager,` header or a command struct).
+- Credo #1095: 0 fix lines matched; the 50 in-checkout test hits are boilerplate such as
+  `|> run_check(@described_check)`.
+- No credential-pattern files in either image. Commanded has no `.git`. Credo has `.git`
+  (HEAD at the merge of PR #1092, one branch, no tags); the runner deletes it and creates a
+  fresh baseline before the agent starts.
+Limits: exact-line matching misses reworded or renamed copies, binary files are skipped,
+and a clean scan is not proof of no leakage.
