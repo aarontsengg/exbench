@@ -1,8 +1,9 @@
 """Content-level leakage audit of the two pilot images. Read-only, no model calls.
 
 Looks, inside a throwaway container with no network and no host mounts, for:
-  1. lines the upstream *fix* adds (reference patch) anywhere in the image,
-  2. lines the hidden *tests* add (test patch) anywhere in the image,
+  1. lines the upstream *fix* newly adds (reference patch) anywhere in the image,
+  2. lines the hidden *tests* newly add (test patch) anywhere in the image
+     (lines a patch only moves or re-indents are skipped: they exist in the original code),
   3. leftover patch/reject files and Git history/remotes in the checkout,
   4. high-signal credential patterns (paths only; values are never recorded).
 
@@ -27,11 +28,14 @@ CREDENTIAL_REGEX = ('-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-
 
 
 def added_lines(patch):
+    """Net-new lines only: lines the patch also removes are moved/re-indented code that
+    already exists in the original source, so matching them proves nothing."""
+    removed = {raw[1:].strip() for raw in patch.splitlines() if raw.startswith('-') and not raw.startswith('---')}
     seen, lines = set(), []
     for raw in patch.splitlines():
         if raw.startswith('+') and not raw.startswith('+++'):
             text = raw[1:].strip()
-            if len(text) >= MIN_LEN and text not in seen:
+            if len(text) >= MIN_LEN and text not in seen and text not in removed:
                 seen.add(text)
                 lines.append(text)
     return lines[:MAX_NEEDLES]
@@ -54,7 +58,7 @@ grep -rIEl '{CREDENTIAL_REGEX}' {excludes} / 2>/dev/null | head -200
 echo '##checkout'
 find {checkout} -maxdepth 3 \\( -name .git -o -name '*.orig' -o -name '*.rej' -o -name '*.patch' -o -name '*.diff' \\) -not -path '*/deps/*' -not -path '*/_build/*' 2>/dev/null | head -100
 echo '##git'
-if [ -d {checkout}/.git ]; then git -C {checkout} remote -v 2>&1 | head; git -C {checkout} log --oneline -5 2>&1 | head; else echo 'no .git in checkout'; fi
+if [ -d {checkout}/.git ]; then git -C {checkout} remote -v 2>&1 | head -3; git -C {checkout} log --oneline -2 2>&1; echo "commits reachable from any ref: $(git -C {checkout} rev-list --all --count 2>&1)"; echo "branches/tags: $(git -C {checkout} branch -a 2>&1 | wc -l) / $(git -C {checkout} tag 2>&1 | wc -l)"; else echo 'no .git in checkout'; fi
 """
 
 
@@ -125,7 +129,7 @@ def main():
               f"total files: {entry['hidden_test_line_matches']['files_with_matches']}")
         print(f"  credential-pattern files: {len(entry['credential_pattern_files'])}; "
               f"patch/reject/.git artifacts in checkout: {len(entry['checkout_artifacts'])}")
-        print(f"  git: {' | '.join(entry['git_state'][:2])}")
+        print(f"  git: {' | '.join(entry['git_state'])}")
     args.output.write_text(json.dumps(report, indent=2) + '\n')
     print(f'Wrote {args.output} (evaluator-only). Paste the lines above back to Claude; do not paste the file.')
 
