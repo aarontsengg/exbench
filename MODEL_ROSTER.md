@@ -5,11 +5,11 @@ news pages, not from the vendors' own pages (those could not be fetched). Re-ver
 number on the official pricing page and model list before any run. Benchmark scores
 quoted by vendors or aggregators are not ExBench results.
 
-## Working set (Aaron chose fewer models, 5 November 2026) — proposed, not yet confirmed
+## Working set (Aaron chose fewer models, 5 November 2026; DeepSeek confirmed as third, 6 November)
 
 1. GPT-6.1 Sol — adapter and ledger already exist; first pilot model.
 2. Claude Sonnet 5.5 — second closed vendor at the same price point.
-3. DeepSeek V4-Pro — cheap open-weight model (needs a chosen host).
+3. DeepSeek V4-Pro — cheap open-weight model, chosen over Gemini 3.8 Flash (needs a chosen host).
 
 Rough uncached estimate from the table below: about $470 for 60 tasks across the three,
 about $160 for a first pass of 10 pairs (20 tasks). Real cost depends on the pilot.
