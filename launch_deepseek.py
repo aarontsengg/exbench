@@ -71,6 +71,17 @@ def describe(campaign, digest, root=ROOT):
     return '\n'.join(lines)
 
 
+def report_usage(controller, output):
+    """Write usage-summary.json beside the run (also after a stop) and return it."""
+    summary = controller.usage_summary()
+    try:
+        (output / 'usage-summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    except OSError:
+        pass
+    print('Usage estimate:', json.dumps(summary), file=sys.stderr)
+    return summary
+
+
 def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -106,9 +117,17 @@ def main(argv=None, root=ROOT):
                            wall_timeout=ds.WALL_SECONDS, max_commands=ds.MAX_TURNS, controller=controller)
     except AgentStop as stop:
         print(f'Stopped: {stop}', file=sys.stderr)
+        report_usage(controller, args.output)
         return 6
-    print(json.dumps({k: result.get(k) for k in ('status', 'resolved', 'grade_status', 'provider_requests',
-                                                  'ledger_total_upper_bound_usd')}))
+    except BaseException:
+        report_usage(controller, args.output)
+        raise
+    summary = report_usage(controller, args.output)
+    print(json.dumps({**{k: result.get(k) for k in ('status', 'resolved', 'grade_status', 'provider_requests',
+                                                    'ledger_total_upper_bound_usd')},
+                      'estimated_cost_usd_peak': summary['estimated_cost_usd_peak'],
+                      'estimated_cost_usd_offpeak': summary['estimated_cost_usd_offpeak'],
+                      'cache_hit_rate': summary['cache_hit_rate']}))
     return 0
 
 

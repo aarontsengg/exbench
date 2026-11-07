@@ -124,6 +124,32 @@ class ControllerTests(unittest.TestCase):
                 for _ in range(100): self.ledger.reserve(task, ds.LEDGER_MAX_INPUT, ds.MAX_OUTPUT)
         self.assertLessEqual(self.ledger.total(), 8)
 
+    def test_cache_usage_recorded_and_estimated(self):
+        first = reply(calls=[call()]); first['usage'] = {'prompt_tokens': 100, 'completion_tokens': 20,
+            'prompt_cache_hit_tokens': 0, 'prompt_cache_miss_tokens': 100,
+            'completion_tokens_details': {'reasoning_tokens': 15}}
+        second = reply('Done.'); second['usage'] = {'prompt_tokens': 200, 'completion_tokens': 10,
+            'prompt_cache_hit_tokens': 150, 'prompt_cache_miss_tokens': 50}
+        agent = self.agent([first, second])
+        g = self.gen(agent); next(g); agent.observe({'exit_code': 0})
+        with self.assertRaises(StopIteration): next(g)
+        lines = [json.loads(l) for l in (self.out / 'usage.jsonl').read_text().splitlines()]
+        self.assertEqual([l['cache_hit_tokens'] for l in lines], [0, 150])
+        self.assertEqual(lines[0]['reasoning_tokens'], 15)
+        summary = agent.usage_summary()
+        self.assertEqual(summary['cache_hit_rate'], round(150 / 300, 4))
+        expected = (150 * 44 + 150 * 1320 + 30 * 3960) / 1e9
+        self.assertAlmostEqual(summary['estimated_cost_usd_peak'], expected, places=4)
+        self.assertAlmostEqual(summary['estimated_cost_usd_offpeak'], expected / 2, places=4)
+        self.assertLess(summary['estimated_cost_usd_peak'], self.ledger.total())  # estimate never exceeds the enforced bound
+
+    def test_missing_or_inconsistent_cache_fields_count_as_misses(self):
+        agent = self.agent([reply(calls=[call()])])  # default usage has no cache fields
+        next(self.gen(agent))
+        self.assertEqual(agent.usage[0]['cache_hit_tokens'], 0)
+        self.assertEqual(agent.usage[0]['cache_miss_tokens'], 100)
+        self.assertFalse(agent.usage[0]['cache_fields_valid'])
+
     def test_turn_limit(self):
         agent = self.agent([reply(calls=[call()])], max_turns=1)
         g = self.gen(agent)

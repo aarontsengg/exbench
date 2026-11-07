@@ -28,6 +28,9 @@ WALL_SECONDS = 1800
 REQUEST_SECONDS = 300                # thinking-mode responses can be slow
 MAX_CALLS_PER_RESPONSE = 8
 REASONING_EFFORT = 'high'
+# Estimated (not accounting) prices in nanodollars/token, from the official table checked 6 Nov 2026.
+# Peak figures; off-peak is half. Used only for the post-run estimate, never for the safety ledger.
+PEAK_HIT, PEAK_MISS, PEAK_OUT = 44, 1320, 3960
 TOOL = {'type': 'function', 'function': {
     'name': 'shell', 'description': 'Run a shell command in the task repository.',
     'parameters': {'type': 'object', 'properties': {'command': {'type': 'string'}},
@@ -86,6 +89,32 @@ class DeepSeekController:
         self.final_answer = ''
         self.calls = 0
         self.observation = None
+        self.usage = []  # one record per settled request: cache hit/miss input tokens and output tokens
+
+    def record_usage(self, turn, raw, output):
+        prompt, out = raw['prompt_tokens'], raw['completion_tokens']
+        hit, miss = raw.get('prompt_cache_hit_tokens'), raw.get('prompt_cache_miss_tokens')
+        known = all(type(v) is int and v >= 0 for v in (hit, miss)) and hit + miss == prompt
+        if not known:  # unexpected shape: treat everything as a miss (the expensive reading) and say so
+            hit, miss = 0, prompt
+        details = raw.get('completion_tokens_details')
+        reasoning = details.get('reasoning_tokens') if isinstance(details, dict) else None
+        record = {'turn': turn, 'prompt_tokens': prompt, 'cache_hit_tokens': hit, 'cache_miss_tokens': miss,
+                  'output_tokens': out, 'reasoning_tokens': reasoning, 'cache_fields_valid': known}
+        self.usage.append(record)
+        with open(output / 'usage.jsonl', 'a') as handle:
+            handle.write(json.dumps(record) + '\n')
+
+    def usage_summary(self):
+        hit = sum(r['cache_hit_tokens'] for r in self.usage)
+        miss = sum(r['cache_miss_tokens'] for r in self.usage)
+        out = sum(r['output_tokens'] for r in self.usage)
+        peak = (hit * PEAK_HIT + miss * PEAK_MISS + out * PEAK_OUT) / 1e9
+        return {'requests': len(self.usage), 'prompt_tokens': hit + miss, 'cache_hit_tokens': hit,
+                'cache_miss_tokens': miss, 'cache_hit_rate': round(hit / (hit + miss), 4) if hit + miss else None,
+                'output_tokens': out, 'estimated_cost_usd_peak': round(peak, 4),
+                'estimated_cost_usd_offpeak': round(peak / 2, 4),
+                'note': 'estimates from reported usage at official prices; the ledger upper bound is what is enforced'}
 
     def observe(self, observation):
         self.observation = observation
@@ -121,6 +150,7 @@ class DeepSeekController:
             except (KeyError, TypeError):
                 raise AgentStop('invalid_usage') from None
             self.ledger.settle(reservation, usage)
+            self.record_usage(turn, response['usage'], output)
             model = response.get('model')
             if not isinstance(model, str) or 'v4-pro' not in model.lower():
                 raise AgentStop('unexpected_model')

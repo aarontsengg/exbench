@@ -34,3 +34,10 @@ Files: `deepseek_agent.py` (controller, ledger settings, gated transport), `laun
 2. In the terminal that will run the pilot: `read -s DEEPSEEK_API_KEY && export DEEPSEEK_API_KEY`.
 3. Say "go". Claude flips `DeepSeekTransport.LIVE_ENABLED`, commits, and prints `python launch_deepseek.py show`; paste the hash back as approval.
 4. Run once per task with `--task`, `--confirm-campaign-sha256` and a fresh `--output`. Read every trajectory before counting a failure.
+
+## Cache and cost reporting (added 6 Nov 2026)
+Each settled request appends cache-hit tokens, cache-miss tokens, output tokens and reasoning tokens to
+`usage.jsonl` in the run's output folder. After a run (or a stop) the launcher writes `usage-summary.json` and prints
+the cache-hit rate and an estimated cost at official prices (peak, and off-peak at half). Missing or inconsistent
+cache fields are counted as misses and flagged. The enforced ledger ceiling still charges every input token at the
+full miss price, so the estimate is for planning the $200 budget, not for safety.
