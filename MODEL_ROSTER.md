@@ -117,3 +117,18 @@ See `EVAL_PRINCIPLES.md`. Budget effect: repeated attempts are run on the cheape
 pilot's noise and difficulty results. Official pricing for gpt-6.1-sol ($2/$10 per M,
 cache write $2.50) was checked on OpenAI's pricing page on 6 November 2026 (short-context
 table only; long-context and API field details still unverified).
+
+## Kimi (Moonshot) pricing check — 16 November 2026
+Read from platform.kimi.ai/docs/pricing/chat in Chrome. Per 1M tokens, input / output / cached input:
+- `kimi-k3.1-pro` $2.00 / $10.00 / $0.20 (cache writes $2.00 for 5m, $4.00 for 1h)
+- `kimi-k3.1-pro-highspeed` $4.00 / $20.00 / $0.20
+- `kimi-k3` $3.00 / $15.00 / $0.30 (cache writes $3.00 for 5m, $6.00 for 1h)
+- `kimi-k2.7-code` $0.95 / $4.00 / $0.19 and `kimi-k2.6` $0.95 / $4.00 / $0.16 — but the K2 series is closed to
+  newly registered users as of 31 October 2026 and is planned for retirement by the end of December 2026, so it is
+  not an option for a new account.
+All K3 models: 1,048,576-token context; caching is automatic on repeated prefixes with a 5m default TTL; batch
+inference (k3 and k3.1-pro) is billed at 60% of standard but is not usable for an interactive agent loop.
+Conclusion: no Kimi model available to a new account is cheaper than DeepSeek V4-Pro ($1.32/$3.96 peak,
+$0.66/$1.98 off-peak). Kimi K3 is about 2.3x DeepSeek's input and 3.8x its output at peak rates, and roughly
+4.5x / 7.6x against off-peak. DeepSeek stays the cheap model. Kimi would be a capability addition, not a saving;
+its API is OpenAI-SDK compatible, so the DeepSeek chat-completions controller could be reused if we ever add it.
