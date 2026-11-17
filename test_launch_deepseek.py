@@ -1,10 +1,13 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest import mock
+import deepseek_agent
 import launch_deepseek
 from deepseek_agent import TASKS
 
@@ -69,10 +72,26 @@ class RunRefusalTests(unittest.TestCase):
     def test_wrong_hash_refused(self):
         self.assertEqual(self.run_cli('0' * 64), 2)
 
-    def test_correct_hash_still_refused_while_live_calls_disabled_and_nothing_is_created(self):
+    def test_refused_when_gate_disabled_and_nothing_is_created(self):
         _, digest = launch_deepseek.build_campaign(self.root)
-        self.assertEqual(self.run_cli(digest), 3)
+        with mock.patch.object(deepseek_agent.DeepSeekTransport, 'LIVE_ENABLED', False):
+            self.assertEqual(self.run_cli(digest), 3)
         self.assertFalse((self.root / launch_deepseek.LEDGER).exists())
+        self.assertFalse(self.out.exists())
+
+    def test_refused_without_a_key_and_nothing_is_created(self):
+        _, digest = launch_deepseek.build_campaign(self.root)
+        with mock.patch.object(deepseek_agent.DeepSeekTransport, 'LIVE_ENABLED', True), \
+             mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(launch_deepseek.KEY_VARIABLE, None)
+            self.assertEqual(self.run_cli(digest), 4)
+        self.assertFalse((self.root / launch_deepseek.LEDGER).exists())
+        self.assertFalse(self.out.exists())
+
+    def test_wrong_hash_refused_even_with_a_key_present(self):
+        with mock.patch.object(deepseek_agent.DeepSeekTransport, 'LIVE_ENABLED', True), \
+             mock.patch.dict(os.environ, {launch_deepseek.KEY_VARIABLE: 'sk-not-real'}):
+            self.assertEqual(self.run_cli('0' * 64), 2)
         self.assertFalse(self.out.exists())
 
     def test_show_prints_hash_caps_and_gate(self):
@@ -82,7 +101,7 @@ class RunRefusalTests(unittest.TestCase):
         text = buffer.getvalue()
         self.assertIn(launch_deepseek.build_campaign(self.root)[1], text)
         self.assertIn('$8.00 total', text)
-        self.assertIn('live calls enabled in code: False', text)
+        self.assertIn(f'live calls enabled in code: {deepseek_agent.DeepSeekTransport.LIVE_ENABLED}', text)
 
 
 if __name__ == '__main__':

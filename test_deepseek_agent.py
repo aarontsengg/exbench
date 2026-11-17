@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 from openai_agent import AgentStop
 import deepseek_agent as ds
 from deepseek_agent import DeepSeekController, DeepSeekTransport, TASKS, make_ledger
@@ -48,9 +49,20 @@ class ControllerTests(unittest.TestCase):
     def gen(self, agent):
         return agent.commands({'instance_id': TASKS[0]}, self.out)
 
-    def test_live_transport_disabled(self):
-        self.assertIs(DeepSeekTransport.LIVE_ENABLED, False)
-        with self.assertRaisesRegex(AgentStop, 'live_calls_disabled'): DeepSeekTransport('k')
+    def test_gate_refuses_when_disabled(self):
+        with mock.patch.object(DeepSeekTransport, 'LIVE_ENABLED', False):
+            with self.assertRaisesRegex(AgentStop, 'live_calls_disabled'): DeepSeekTransport('k')
+
+    def test_empty_or_non_string_key_refused_even_when_enabled(self):
+        with mock.patch.object(DeepSeekTransport, 'LIVE_ENABLED', True):
+            for bad in ['', None, 123]:
+                with self.assertRaisesRegex(AgentStop, 'missing_api_key'): DeepSeekTransport(bad)
+
+    def test_only_the_chat_route_is_allowed(self):
+        with mock.patch.object(DeepSeekTransport, 'LIVE_ENABLED', True):
+            transport = DeepSeekTransport('k')
+        with self.assertRaises(ValueError): transport.post('completions', {}, 1)
+        with self.assertRaises(ValueError): transport.post('../v1/files', {}, 1)
 
     def test_tool_loop_passes_reasoning_back_and_accounts_at_upper_bound(self):
         agent = self.agent([reply(calls=[call()], reasoning='plan A'), reply('Done.')])

@@ -46,7 +46,7 @@ def make_ledger(path, campaign_sha256=None):
 class DeepSeekTransport:
     synthetic = False
     # Release gate: flipping this is a reviewed code change, never a runtime option.
-    LIVE_ENABLED = False
+    LIVE_ENABLED = True
     BASE_URL = 'https://api.deepseek.com/'
 
     def __init__(self, api_key):

@@ -41,3 +41,11 @@ Each settled request appends cache-hit tokens, cache-miss tokens, output tokens 
 the cache-hit rate and an estimated cost at official prices (peak, and off-peak at half). Missing or inconsistent
 cache fields are counted as misses and flagged. The enforced ledger ceiling still charges every input token at the
 full miss price, so the estimate is for planning the $200 budget, not for safety.
+
+## Live gate opened — 16 November 2026
+`DeepSeekTransport.LIVE_ENABLED` is now True, so real API calls are possible. The remaining guards are both
+Aaron's: `DEEPSEEK_API_KEY` must be exported in the launching shell, and the exact campaign hash must be passed
+to `run --confirm-campaign-sha256`. The hash is checked before the gate and before the key, so a stale or
+unreviewed hash still refuses with exit code 2. Gate tests now patch the constant instead of asserting it is
+False, and two new launcher tests cover "enabled but no key" (exit 4) and "key present but wrong hash" (exit 2).
+The OpenAI pilot gate stays False.
