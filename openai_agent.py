@@ -8,10 +8,12 @@ import sqlite3
 import time
 import urllib.parse
 import uuid
+from harness_prompt import with_budget, with_turns_remaining
 
 MODEL = 'gpt-6.1-sol'
 # Nanodollars/token: includes the documented 1.25x cache-write input price.
 INPUT_RATE = 2500
+CACHED_INPUT_RATE = 100  # documented cached-input price
 OUTPUT_RATE = 10000
 MAX_INPUT = 200000  # below the 272K long-context price threshold
 MAX_OUTPUT = 16384
@@ -88,12 +90,14 @@ def bounded_post(url, payload, headers, seconds, max_bytes=8 * 1024 * 1024):
 class Ledger:
     """Transactions serialize reservations across processes using the same ledger."""
     def __init__(self, path, campaign_sha256=None, *, tasks=None, input_rate=None, output_rate=None,
-                 max_input=None, max_output=None, task_cap=None, campaign_cap=None):
+                 cached_input_rate=None, max_input=None, max_output=None, task_cap=None, campaign_cap=None):
         self.path = path
         # Defaults are this module's OpenAI constants; other providers pass their own limits.
         self.tasks = TASKS if tasks is None else tuple(tasks)
         self.input_rate = INPUT_RATE if input_rate is None else input_rate
         self.output_rate = OUTPUT_RATE if output_rate is None else output_rate
+        # Cached input defaults to the uncached rate: without a reported split nothing is assumed cheap.
+        self.cached_input_rate = self.input_rate if cached_input_rate is None else cached_input_rate
         self.max_input = MAX_INPUT if max_input is None else max_input
         self.max_output = MAX_OUTPUT if max_output is None else max_output
         self.task_cap = TASK_CAP_NANO if task_cap is None else task_cap
@@ -142,15 +146,23 @@ class Ledger:
         return identifier
 
     def settle(self, identifier, usage):
+        """Record what the provider reported. Reservations stay worst case; this is the actual bill.
+
+        A cache split is used only when the provider reports one that adds up; otherwise every
+        input token is charged at the uncached rate, which can only overstate the bill.
+        """
         inputs, outputs = natural(usage['input_tokens']), natural(usage['output_tokens'])
         # output_tokens already includes reasoning: do not add reasoning_tokens again.
+        hit, miss = usage.get('cache_hit_tokens'), usage.get('cache_miss_tokens')
+        if not (type(hit) is int and type(miss) is int and hit >= 0 and miss >= 0 and hit + miss == inputs):
+            hit, miss = 0, inputs
         overrun = False
         with sqlite3.connect(self.path) as db:
             db.execute('BEGIN IMMEDIATE')
             row = db.execute('SELECT input_bound,output_bound,state,amount FROM charges WHERE id=?', (identifier,)).fetchone()
             if row is None or row[2] != 'reserved':
                 raise AgentStop('usage_exceeds_reservation_or_invalid_state')
-            actual = inputs * self.input_rate + outputs * self.output_rate
+            actual = hit * self.cached_input_rate + miss * self.input_rate + outputs * self.output_rate
             if inputs > row[0] or outputs > row[1]:
                 # The provider reported more usage than was reserved, so real spend happened.
                 # Record at least the reservation and at least the reported usage, then stop.
@@ -189,11 +201,14 @@ class OpenAITransport:
 
 class OpenAIController:
     """One shell call per response; full conversation remains host-side."""
-    def __init__(self, transport, ledger, task, max_turns=MAX_TURNS, wall_seconds=WALL_SECONDS):
+    def __init__(self, transport, ledger, task, max_turns=MAX_TURNS, wall_seconds=WALL_SECONDS,
+                 command_seconds=None):
         if not 1 <= max_turns <= MAX_TURNS or not 0 < wall_seconds <= WALL_SECONDS:
             raise ValueError('Invalid controller limits')
+        if command_seconds is not None and not 0 < command_seconds <= wall_seconds:
+            raise ValueError('Invalid command timeout')
         self.transport, self.ledger, self.task = transport, ledger, task
-        self.max_turns, self.wall_seconds = max_turns, wall_seconds
+        self.max_turns, self.wall_seconds, self.command_seconds = max_turns, wall_seconds, command_seconds
         self.synthetic = transport.synthetic
         self.final_answer = ''
         self.calls = 0
@@ -207,6 +222,7 @@ class OpenAIController:
             raise AgentStop('task_mismatch')
         self.ledger.begin(self.task)
         started = time.monotonic()
+        prompt = with_budget(prompt, self.max_turns, self.command_seconds)
         history = [{'role': 'user', 'content': json.dumps(prompt)}]
         for turn in range(self.max_turns):
             def remaining():
@@ -229,7 +245,14 @@ class OpenAIController:
             response = self.transport.post('responses', body, remaining())
             (output / f'response-{turn:03}.json').write_text(json.dumps(response, indent=2) + '\n')
             # Account for the reported usage first: spend is real even if the response is rejected below.
-            self.ledger.settle(reservation, response['usage'])
+            raw = response['usage']
+            cached = raw.get('input_tokens_details')
+            cached = cached.get('cached_tokens') if isinstance(cached, dict) else None
+            usage = {'input_tokens': raw['input_tokens'], 'output_tokens': raw['output_tokens']}
+            if type(cached) is int and 0 <= cached <= usage['input_tokens']:
+                usage['cache_hit_tokens'] = cached
+                usage['cache_miss_tokens'] = usage['input_tokens'] - cached
+            self.ledger.settle(reservation, usage)
             model = response.get('model')
             if not isinstance(model, str) or not (model == MODEL or model.startswith(MODEL + '-')):
                 raise AgentStop('unexpected_model')
@@ -260,5 +283,5 @@ class OpenAIController:
             if self.observation is None:
                 raise AgentStop('missing_tool_observation')
             history.append({'type': 'function_call_output', 'call_id': call['call_id'],
-                            'output': json.dumps(self.observation)})
+                            'output': json.dumps(with_turns_remaining(self.observation, self.max_turns - turn - 1))})
         raise AgentStop('turn_limit')

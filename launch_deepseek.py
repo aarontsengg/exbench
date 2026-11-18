@@ -19,7 +19,7 @@ from openai_agent import AgentStop
 ROOT = Path(__file__).resolve().parent
 LEDGER = Path('campaigns/deepseek-pilot-v1/ledger.sqlite')
 COMMAND_SECONDS = 120
-BOUND_FILES = ['deepseek_agent.py', 'openai_agent.py', 'agent_runner.py', 'grade_patch.py',
+BOUND_FILES = ['deepseek_agent.py', 'openai_agent.py', 'agent_runner.py', 'grade_patch.py', 'harness_prompt.py',
                'prepare_agent_pilot.py', 'launch_pilot.py', 'launch_deepseek.py']
 KEY_VARIABLE = 'DEEPSEEK_API_KEY'
 
@@ -60,6 +60,8 @@ def describe(campaign, digest, root=ROOT):
              f"  per request: up to {limits['max_request_bytes']:,} request bytes / {limits['max_output_tokens']:,} output tokens "
              f"(output includes reasoning), {limits['request_seconds']}s total deadline; reserved worst case ${per_turn:.2f} per turn",
              f"  per task: {limits['max_turns']} turns, {limits['wall_seconds']}s wall clock, {limits['command_seconds']}s per shell command",
+             f"  the agent is told its turn budget and the turns left after every command",
+             f"  the end state is graded whatever stopped the run (turn limit, wall clock, provider failure)",
              f"  ledger: {root / campaign['ledger_path']}",
              f"  API key: read from host variable {campaign['api_key_variable']} only"]
     ledger = root / campaign['ledger_path']
@@ -111,7 +113,8 @@ def main(argv=None, root=ROOT):
     from agent_runner import run as run_agent
     ledger_path = root / campaign['ledger_path']
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
-    controller = ds.DeepSeekController(ds.DeepSeekTransport(key), ds.make_ledger(ledger_path, digest), args.task)
+    controller = ds.DeepSeekController(ds.DeepSeekTransport(key), ds.make_ledger(ledger_path, digest), args.task,
+                                       command_seconds=COMMAND_SECONDS)
     try:
         result = run_agent(root / PLAN, args.task, None, args.output, command_timeout=COMMAND_SECONDS,
                            wall_timeout=ds.WALL_SECONDS, max_commands=ds.MAX_TURNS, controller=controller)

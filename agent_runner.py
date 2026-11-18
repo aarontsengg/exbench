@@ -174,6 +174,41 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
             prompt_file.write_bytes(prompt)
             docker('cp', str(prompt_file), name + ':/tmp/exbench-task.json')
         result['status'] = 'completed'
+        result['graded_end_state'] = False
+
+        def finalize():
+            """Grade whatever the agent left behind, whatever made it stop.
+
+            A run that stops on the turn limit, the wall clock or a provider failure still has an
+            end state, and that state is the outcome. Skipping it would hide whether the agent
+            changed anything at all.
+            """
+            result['graded_end_state'] = True
+            try:  # the agent may have left background processes holding files open
+                docker('kill', name)
+            except Exception:
+                pass
+            after = snapshot()
+            changed = changed_paths(before, after)
+            result['changed_paths'] = changed
+            result['protected_changes'] = [p for p in changed if not p.startswith('lib/')]
+            patch = make_patch(before, after)
+            (output / 'candidate.patch').write_bytes(patch)
+            result['candidate_sha256'] = digest(patch)
+            result['final_answer'] = controller.final_answer if controller is not None else script.get('final_answer', '')
+            if result['protected_changes']:
+                if result['status'] == 'completed':
+                    result['status'] = 'protected_changes'
+                result['grade_status'] = 'not_graded_protected_changes'
+                return
+            if not grade:
+                return
+            subprocess.run([sys.executable, str(ROOT / 'grade_patch.py'), '--patch', str(output / 'candidate.patch'),
+                            '--variant', str(variant_path), '--output', str(output / 'grade')], check=True, timeout=360)
+            grading = json.loads((output / 'grade/result.json').read_text())
+            result['resolved'] = grading['resolved']
+            result['grade_status'] = grading['status']
+
         started = time.monotonic()
         if controller is not None:
             commands = controller.commands(json.loads(prompt), output)
@@ -216,31 +251,19 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
                                     'truncated': len(raw) > 16000})
             if result['status'] != 'completed':
                 break
-        if result['status'] == 'completed':
-            # Kill all agent/background processes before the daemon reads final files.
-            docker('kill', name)
-            after = snapshot()
-            changed = changed_paths(before, after)
-            result['changed_paths'] = changed
-            result['protected_changes'] = [p for p in changed if not p.startswith('lib/')]
-            patch = make_patch(before, after)
-            (output / 'candidate.patch').write_bytes(patch)
-            result['candidate_sha256'] = digest(patch)
-            result['final_answer'] = controller.final_answer if controller is not None else script.get('final_answer', '')
-            if result['protected_changes']:
-                result['status'] = 'protected_changes'
-            elif grade:
-                subprocess.run([sys.executable, str(ROOT / 'grade_patch.py'), '--patch', str(output / 'candidate.patch'),
-                                '--variant', str(variant_path), '--output', str(output / 'grade')], check=True, timeout=360)
-                grading = json.loads((output / 'grade/result.json').read_text())
-                result['resolved'] = grading['resolved']
-                result['grade_status'] = grading['status']
+        finalize()
     except Exception as error:
         from openai_agent import AgentStop
         result['status'] = str(error) if isinstance(error, AgentStop) else 'error'
         result['error'] = f'{type(error).__name__}: {error}'
         if isinstance(error, subprocess.CalledProcessError):
             result['error_output'] = (error.stderr or b'').decode(errors='replace')[-4000:]
+        # The agent stopped early, but its end state is still the outcome: grade it.
+        if result.get('graded_end_state') is False:
+            try:
+                finalize()
+            except Exception as second:
+                result['finalize_error'] = f'{type(second).__name__}: {second}'
     finally:
         if controller is not None:
             result['provider_requests'] = controller.calls

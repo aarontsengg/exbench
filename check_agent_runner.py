@@ -32,6 +32,9 @@ def main():
         if name in ('empty', 'command_error'):
             grading = json.loads((out / name / 'grade/result.json').read_text())
             ok = ok and grading['status'] == 'tests_failed' and not grading['missing'] and not grading['unexpected'] and len(grading['failed']) == 1
+        if name == 'timeout':
+            ok = ok and result.get('graded_end_state') is True and result.get('grade_status') == 'tests_failed'
+            ok = ok and result.get('changed_paths') == []
         if name == 'command_error':
             ok = ok and result['trajectory'][0]['exit_code'] == 7
         summary['cases'].append({'name': name, 'passed': ok, 'status': result['status'], 'resolved': result['resolved']})

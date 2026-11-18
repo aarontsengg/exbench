@@ -13,7 +13,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from openai_agent import (CAMPAIGN_CAP_NANO, INPUT_RATE, MAX_INPUT, MAX_OUTPUT, MAX_TURNS, MODEL, OUTPUT_RATE,
+from openai_agent import (CACHED_INPUT_RATE, CAMPAIGN_CAP_NANO, INPUT_RATE, MAX_INPUT, MAX_OUTPUT, MAX_TURNS, MODEL, OUTPUT_RATE,
                           REQUEST_SECONDS, TASK_CAP_NANO, TASKS, WALL_SECONDS, AgentStop, Ledger,
                           OpenAIController, OpenAITransport)
 
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 PLAN = Path('validation_inputs/agent-pilot-v1/evaluator_plan.json')
 LEDGER = Path('campaigns/openai-pilot-v1/ledger.sqlite')
 COMMAND_SECONDS = 120  # per agent shell command; 30 was too short for a full Credo suite under emulation (unmeasured)
-BOUND_FILES = ['openai_agent.py', 'agent_runner.py', 'grade_patch.py', 'prepare_agent_pilot.py', 'launch_pilot.py']
+BOUND_FILES = ['openai_agent.py', 'agent_runner.py', 'grade_patch.py', 'harness_prompt.py', 'prepare_agent_pilot.py', 'launch_pilot.py']
 KEY_VARIABLE = 'OPENAI_API_KEY'
 
 
@@ -103,8 +103,8 @@ def main(argv=None, root=ROOT):
     from agent_runner import run as run_agent
     ledger_path = root / campaign['ledger_path']
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
-    ledger = Ledger(ledger_path, digest)
-    controller = OpenAIController(OpenAITransport(key), ledger, args.task)
+    ledger = Ledger(ledger_path, digest, cached_input_rate=CACHED_INPUT_RATE)
+    controller = OpenAIController(OpenAITransport(key), ledger, args.task, command_seconds=COMMAND_SECONDS)
     try:
         result = run_agent(root / PLAN, args.task, None, args.output, command_timeout=COMMAND_SECONDS,
                            wall_timeout=WALL_SECONDS, max_commands=MAX_TURNS, controller=controller)

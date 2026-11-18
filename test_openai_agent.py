@@ -85,6 +85,21 @@ class ControllerTests(unittest.TestCase):
         self.assertAlmostEqual(self.ledger.total(), (50*2500 + 10*10000)/1e9)
         with self.assertRaises(AgentStop): self.ledger.settle(r, {'input_tokens': 50, 'output_tokens': 10})
 
+    def test_cached_input_is_billed_at_the_cached_rate_when_reported(self):
+        from openai_agent import CACHED_INPUT_RATE
+        ledger = Ledger(self.out / 'cached.sqlite', cached_input_rate=CACHED_INPUT_RATE)
+        ledger.begin(TASKS[0]); r = ledger.reserve(TASKS[0], 1000, 20)
+        ledger.settle(r, {'input_tokens': 1000, 'output_tokens': 10,
+                          'cache_hit_tokens': 800, 'cache_miss_tokens': 200})
+        self.assertAlmostEqual(ledger.total(), (800 * CACHED_INPUT_RATE + 200 * 2500 + 10 * 10000) / 1e9)
+
+    def test_inconsistent_cache_split_is_billed_as_all_uncached(self):
+        ledger = Ledger(self.out / 'bad-split.sqlite', cached_input_rate=100)
+        ledger.begin(TASKS[0]); r = ledger.reserve(TASKS[0], 1000, 20)
+        ledger.settle(r, {'input_tokens': 1000, 'output_tokens': 10,
+                          'cache_hit_tokens': 900, 'cache_miss_tokens': 50})
+        self.assertAlmostEqual(ledger.total(), (1000 * 2500 + 10 * 10000) / 1e9)
+
     def test_bad_tool_not_executed(self):
         response = command(); response['output'][0]['name'] = 'other'
         agent = OpenAIController(FakeTransport([response]), self.ledger, TASKS[0])

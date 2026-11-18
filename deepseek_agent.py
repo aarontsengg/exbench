@@ -9,6 +9,7 @@ Not yet verified against a live response: the exact `model` string returned.
 """
 import json
 import time
+from harness_prompt import with_budget, with_turns_remaining
 from openai_agent import AgentStop, Ledger, bounded_post
 
 MODEL = 'deepseek-v4-pro'
@@ -17,14 +18,14 @@ MODEL = 'deepseek-v4-pro'
 INPUT_RATE = 1320
 OUTPUT_RATE = 3960
 MAX_OUTPUT = 16384                   # max_tokens; includes reasoning tokens
-MAX_BODY_BYTES = 600_000             # a token is at least one byte, so bytes bound tokens (about 150-200K tokens)
+MAX_BODY_BYTES = 1_200_000           # a token is at least one byte, so bytes bound tokens (about 300K tokens)
 HEADROOM_TOKENS = 2048               # chat-template and metadata allowance on top of the byte bound
 LEDGER_MAX_INPUT = MAX_BODY_BYTES + HEADROOM_TOKENS
 TASKS = ('commanded__commanded-171', 'rrrene__credo-1095')
 TASK_CAP_NANO = 4_000_000_000        # $4 per task
 CAMPAIGN_CAP_NANO = 8_000_000_000    # $8 for the whole campaign
-MAX_TURNS = 30
-WALL_SECONDS = 1800
+MAX_TURNS = 80                       # 30 was not enough: the pilot agent spent every turn reading
+WALL_SECONDS = 3600
 REQUEST_SECONDS = 300                # thinking-mode responses can be slow
 MAX_CALLS_PER_RESPONSE = 8
 REASONING_EFFORT = 'high'
@@ -39,7 +40,7 @@ TOOL = {'type': 'function', 'function': {
 
 def make_ledger(path, campaign_sha256=None):
     return Ledger(path, campaign_sha256, tasks=TASKS, input_rate=INPUT_RATE, output_rate=OUTPUT_RATE,
-                  max_input=LEDGER_MAX_INPUT, max_output=MAX_OUTPUT,
+                  cached_input_rate=PEAK_HIT, max_input=LEDGER_MAX_INPUT, max_output=MAX_OUTPUT,
                   task_cap=TASK_CAP_NANO, campaign_cap=CAMPAIGN_CAP_NANO)
 
 
@@ -64,6 +65,14 @@ class DeepSeekTransport:
         return bounded_post(self.BASE_URL + route, payload, headers, timeout)
 
 
+def cache_split(raw, prompt_tokens):
+    """Return (hit, miss, reported) from a usage object, charging everything as a miss when unsure."""
+    hit, miss = raw.get('prompt_cache_hit_tokens'), raw.get('prompt_cache_miss_tokens')
+    if all(type(v) is int and v >= 0 for v in (hit, miss)) and hit + miss == prompt_tokens:
+        return hit, miss, True
+    return 0, prompt_tokens, False
+
+
 def parse_call(call):
     if (not isinstance(call, dict) or call.get('type') != 'function' or not isinstance(call.get('id'), str)
             or not isinstance(call.get('function'), dict) or call['function'].get('name') != 'shell'):
@@ -80,23 +89,22 @@ def parse_call(call):
 
 class DeepSeekController:
     """One request per turn; the full conversation (including reasoning_content) stays host-side."""
-    def __init__(self, transport, ledger, task, max_turns=MAX_TURNS, wall_seconds=WALL_SECONDS):
+    def __init__(self, transport, ledger, task, max_turns=MAX_TURNS, wall_seconds=WALL_SECONDS,
+                 command_seconds=None):
         if not 1 <= max_turns <= MAX_TURNS or not 0 < wall_seconds <= WALL_SECONDS:
             raise ValueError('Invalid controller limits')
+        if command_seconds is not None and not 0 < command_seconds <= wall_seconds:
+            raise ValueError('Invalid command timeout')
         self.transport, self.ledger, self.task = transport, ledger, task
-        self.max_turns, self.wall_seconds = max_turns, wall_seconds
+        self.max_turns, self.wall_seconds, self.command_seconds = max_turns, wall_seconds, command_seconds
         self.synthetic = transport.synthetic
         self.final_answer = ''
         self.calls = 0
         self.observation = None
         self.usage = []  # one record per settled request: cache hit/miss input tokens and output tokens
 
-    def record_usage(self, turn, raw, output):
+    def record_usage(self, turn, raw, output, hit, miss, known):
         prompt, out = raw['prompt_tokens'], raw['completion_tokens']
-        hit, miss = raw.get('prompt_cache_hit_tokens'), raw.get('prompt_cache_miss_tokens')
-        known = all(type(v) is int and v >= 0 for v in (hit, miss)) and hit + miss == prompt
-        if not known:  # unexpected shape: treat everything as a miss (the expensive reading) and say so
-            hit, miss = 0, prompt
         details = raw.get('completion_tokens_details')
         reasoning = details.get('reasoning_tokens') if isinstance(details, dict) else None
         record = {'turn': turn, 'prompt_tokens': prompt, 'cache_hit_tokens': hit, 'cache_miss_tokens': miss,
@@ -124,6 +132,7 @@ class DeepSeekController:
             raise AgentStop('task_mismatch')
         self.ledger.begin(self.task)
         started = time.monotonic()
+        prompt = with_budget(prompt, self.max_turns, self.command_seconds)
         history = [{'role': 'user', 'content': json.dumps(prompt)}]
         for turn in range(self.max_turns):
             def remaining():
@@ -145,12 +154,15 @@ class DeepSeekController:
             (output / f'response-{turn:03}.json').write_text(json.dumps(response, indent=2) + '\n')
             # Account for the reported usage first: spend is real even if the response is rejected below.
             try:
-                usage = {'input_tokens': response['usage']['prompt_tokens'],
-                         'output_tokens': response['usage']['completion_tokens']}
+                raw = response['usage']
+                usage = {'input_tokens': raw['prompt_tokens'], 'output_tokens': raw['completion_tokens']}
             except (KeyError, TypeError):
                 raise AgentStop('invalid_usage') from None
+            hit, miss, known = cache_split(raw, usage['input_tokens'])
+            if known:
+                usage['cache_hit_tokens'], usage['cache_miss_tokens'] = hit, miss
             self.ledger.settle(reservation, usage)
-            self.record_usage(turn, response['usage'], output)
+            self.record_usage(turn, raw, output, hit, miss, known)
             model = response.get('model')
             if not isinstance(model, str) or 'v4-pro' not in model.lower():
                 raise AgentStop('unexpected_model')
@@ -180,5 +192,6 @@ class DeepSeekController:
                 yield command
                 if self.observation is None:
                     raise AgentStop('missing_tool_observation')
-                history.append({'role': 'tool', 'tool_call_id': identifier, 'content': json.dumps(self.observation)})
+                history.append({'role': 'tool', 'tool_call_id': identifier,
+                                'content': json.dumps(with_turns_remaining(self.observation, self.max_turns - turn - 1))})
         raise AgentStop('turn_limit')

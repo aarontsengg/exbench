@@ -49,3 +49,31 @@ to `run --confirm-campaign-sha256`. The hash is checked before the gate and befo
 unreviewed hash still refuses with exit code 2. Gate tests now patch the constant instead of asserting it is
 False, and two new launcher tests cover "enabled but no key" (exit 4) and "key present but wrong hash" (exit 2).
 The OpenAI pilot gate stays False.
+
+## First live run and the four fixes it forced — 17 November 2026
+First real run, `commanded__commanded-171` (kept at
+`validation_runs/deepseek-commanded-171-402-no-balance/` for the earlier 402, and the 30-turn attempt):
+`turn_limit`, not resolved, 30 provider requests, no edits at all. The agent explored sensibly (read the
+process manager, router, dispatcher and the consistency test; ran the full suite at turn 23: 201 tests,
+15 failures, 15.8 s) and was still reading `router.ex` when the turns ran out.
+Measured, not assumed:
+- Real cost 7-13 cents for 30 turns; the ledger's old figure of $1.24 was ~10x high because it charged
+  every input token at the cache-miss price.
+- Cache hit rate 94.9% (867,328 of 913,870 prompt tokens). Caching, not frugality, is what makes this cheap.
+- `completion_tokens` does include reasoning tokens (turn 7: 490 output of which 431 reasoning), confirming
+  the accounting assumption.
+- 120 s per command is ample for Commanded's suite. Credo is still unmeasured.
+Fixes, all of which change what every model sees and so had to land before any scoring run:
+1. The prompt now carries a shared budget note (`harness_prompt.py`) and every command result reports
+   `turns_remaining`. Before this, nothing told the agent it had 30 turns, so it had no reason to stop
+   reading. That was a harness defect, not a model result; the 30-turn attempt is not evidence about DeepSeek.
+2. `MAX_TURNS` 30 -> 80, `WALL_SECONDS` 1800 -> 3600, `MAX_BODY_BYTES` 600,000 -> 1,200,000 (~300K tokens).
+   The per-request reservation stays worst case, which keeps a single runaway request under about $1.65.
+3. `Ledger.settle` now bills a reported cache split at the cache rate (`cached_input_rate`), so the per-task
+   cap applies to something close to the real bill. An unreported or inconsistent split is still billed
+   entirely at the uncached rate. Reservations are unchanged: worst case, before each request.
+4. `agent_runner.run` grades the end state whatever stopped the run (turn limit, wall clock, provider
+   failure), via a `finalize()` step, and records `graded_end_state`, `changed_paths` and a patch. The
+   30-turn attempt produced no diff at all, so "did it change anything" was unanswerable. Protected-path
+   changes are still never graded.
+Expect roughly $0.40-$1.00 per task at 80 turns, so about $1-2 for the two-task pilot.

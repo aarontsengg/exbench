@@ -73,10 +73,37 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(agent.final_answer, 'Done.')
         second = agent.transport.requests[-1]
         self.assertEqual(second['messages'][1]['reasoning_content'], 'plan A')
-        self.assertEqual(second['messages'][2], {'role': 'tool', 'tool_call_id': 'c1', 'content': json.dumps({'exit_code': 7, 'output': 'failed'})})
+        self.assertEqual(json.loads(second['messages'][2]['content']),
+                         {'exit_code': 7, 'output': 'failed', 'turns_remaining': ds.MAX_TURNS - 1})
         self.assertEqual(second['thinking'], {'type': 'enabled'})
         self.assertEqual(second['max_tokens'], 16384)
         self.assertAlmostEqual(self.ledger.total(), 2 * (100 * 1320 + 20 * 3960) / 1e9)
+
+    def test_agent_is_told_its_budget(self):
+        agent = DeepSeekController(FakeTransport([reply('ok')]), self.ledger, TASKS[0], command_seconds=120)
+        list(self.gen(agent))
+        sent = json.loads(agent.transport.requests[0]['messages'][0]['content'])
+        self.assertIn(str(ds.MAX_TURNS), sent['budget'])
+        self.assertIn('120', sent['budget'])
+        self.assertEqual(sent['instance_id'], TASKS[0])
+
+    def test_reported_cache_split_is_billed_at_the_cache_rate(self):
+        response = reply('ok')
+        response['usage'] = {'prompt_tokens': 1000, 'completion_tokens': 10,
+                             'prompt_cache_hit_tokens': 900, 'prompt_cache_miss_tokens': 100}
+        agent = self.agent([response])
+        list(self.gen(agent))
+        self.assertAlmostEqual(self.ledger.total(), (900 * 44 + 100 * 1320 + 10 * 3960) / 1e9)
+
+    def test_unreported_or_inconsistent_split_is_billed_as_all_miss(self):
+        for usage in ({'prompt_tokens': 1000, 'completion_tokens': 10},
+                      {'prompt_tokens': 1000, 'completion_tokens': 10,
+                       'prompt_cache_hit_tokens': 900, 'prompt_cache_miss_tokens': 50}):
+            response = reply('ok'); response['usage'] = usage
+            ledger = make_ledger(self.out / ('m%d.sqlite' % id(usage)))
+            agent = DeepSeekController(FakeTransport([response]), ledger, TASKS[0])
+            list(agent.commands({'instance_id': TASKS[0]}, self.out))
+            self.assertAlmostEqual(ledger.total(), (1000 * 1320 + 10 * 3960) / 1e9)
 
     def test_several_tool_calls_in_one_response_run_in_order(self):
         agent = self.agent([reply(calls=[call('a', 'ls'), call('b', 'pwd')]), reply('ok')])
