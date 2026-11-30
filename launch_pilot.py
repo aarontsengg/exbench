@@ -109,7 +109,9 @@ def main(argv=None, root=ROOT):
     controller = OpenAIController(OpenAITransport(key), ledger, args.task, command_seconds=COMMAND_SECONDS, attempt=args.attempt)
     try:
         result = run_agent(root / PLAN, args.task, None, args.output, command_timeout=COMMAND_SECONDS,
-                           wall_timeout=WALL_SECONDS, max_commands=MAX_TURNS, controller=controller)
+                           wall_timeout=WALL_SECONDS, max_commands=MAX_TURNS, controller=controller,
+                           provenance={'campaign': campaign['name'], 'campaign_sha256': digest,
+                                       'attempt': args.attempt})
     except AgentStop as stop:
         print(f'Stopped: {stop}', file=sys.stderr)
         return 6

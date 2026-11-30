@@ -49,6 +49,19 @@ def unpack_snapshot(data, checkout_archive=False):
     return files
 
 
+# A run counts towards a score only when the agent reached its own conclusion or spent a
+# budget we set. A provider or transport failure says nothing about the model, so those runs
+# are re-run under a new attempt number rather than recorded as failures. A run that already
+# resolved is scoreable however it ended: an interrupted run cannot pass by accident.
+SCOREABLE_STOPS = frozenset({'completed', 'protected_changes', 'turn_limit', 'timeout', 'output_limit'})
+
+
+def classify_run(status, resolved):
+    if resolved or status in SCOREABLE_STOPS:
+        return True, 'agent reached its own stopping point or a budget we set'
+    return False, f'run did not finish on its own terms ({status}); re-run as a new attempt'
+
+
 def changed_paths(before, after):
     return sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
 
@@ -82,7 +95,8 @@ def make_patch(before, after):
         return git('diff', 'HEAD', '--binary', '--no-ext-diff', '--no-renames')
 
 
-def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_timeout=120, max_commands=20, grade=True, controller=None):
+def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_timeout=120, max_commands=20, grade=True,
+        controller=None, provenance=None):
     if min(command_timeout, wall_timeout, max_commands) <= 0:
         raise ValueError('Limits must be positive')
     plan = json.loads(plan_path.read_text())
@@ -113,6 +127,8 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
               'script_sha256': digest(script_path.read_bytes()) if controller is None else None, 'image_id': variant['image_id'],
               'limits': {'command_seconds': command_timeout, 'wall_seconds': wall_timeout, 'commands': max_commands},
               'status': 'setup_failed', 'trajectory': [], 'resolved': False}
+    # Which campaign and attempt produced this run; scoring selects on these, never on folder names.
+    result.update(provenance or {})
     if controller is not None:
         result.update(backend='openai_responses', synthetic=controller.synthetic)
     workdir = variant.get('checkout_relocation', {}).get('to', variant.get('workdir', '/commanded'))
@@ -269,6 +285,7 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
             except Exception as second:
                 result['finalize_error'] = f'{type(second).__name__}: {second}'
     finally:
+        result['scoreable'], result['validity_reason'] = classify_run(result['status'], result['resolved'])
         if controller is not None:
             result['provider_requests'] = controller.calls
             result['model_calls'] = 0 if controller.synthetic else controller.calls
