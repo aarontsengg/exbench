@@ -110,3 +110,31 @@ in the checkout during setup. Normal git workflows should work; this affects all
 Pre-existing noise, not caused by the agent: a full default `mix test` shows 15 `Commanded.SubscriptionsTest`
 failures that pass in isolation. Grading runs `--max-cases 1 --seed 42` and reported no unexpected
 failures, so it is unaffected, but the full-suite flakiness should not be quoted as a baseline.
+
+## Pilot result: rrrene__credo-1095 (control) — 29 November 2026
+63 turns, $0.3385 peak / $0.1692 off-peak, 98.55% cache hit rate. The run was first discarded as
+`protected_changes` because Credo's own test suite writes `test/fixtures/example_plugin_integration/
+credo-debug-log.html`; the agent never referenced debug output. Re-grading the collected lib/-only patch
+(`validation_runs/deepseek-credo-1095-a-regrade/`) gives `status: passed`, `resolved: true`, exit code 0,
+1,492 tests tracked, nothing failed, missing or unexpected.
+
+This closes the last open grader question from `EVAL_PRINCIPLES.md`: the tests accept a correct fix that is
+not the reference patch. Both solutions group alias directives per module instead of per file, but the
+reference threads a `{map, current_module}` accumulator through `Credo.Code.prewalk` and merges per-module
+stats, while the agent replaced `prewalk` with its own recursive traversal and put the module scope in the
+grouping key. Different code, same behaviour, accepted. Together with the Commanded run, where a plausible
+wrong fix was rejected, the grader is now tested in both directions.
+
+Pilot summary: DeepSeek V4-Pro failed the OTP task and solved the non-OTP control, one attempt each. That is
+the direction the project hypothesises and it carries no statistical weight: n = 1 pair, and both runs
+executed under a harness that changed twice during the pilot. They are diagnostics, not scores.
+Measured: ~$0.35 per task at peak rates, half that off-peak, so a 60-task pass costs roughly $20 on DeepSeek.
+120 s per shell command is enough for both suites (slowest observed command: Credo 18 s, Commanded 16 s).
+
+## Repeat attempts (added 29 November 2026)
+`Ledger.begin(task, attempt)` now numbers attempts, with `PRIMARY KEY(task, attempt)`: the same attempt can
+never be started twice, so an interrupted run is never silently repeated under its own name, but a
+deliberate repeat is allowed. `launch_deepseek.py run` and `launch_pilot.py run` require `--attempt`. A
+ledger written before this change is rejected with `ledger_schema_outdated` rather than migrated.
+`run_attempts.sh <hash> [n]` runs every task for attempts 1..n in sequence, skips outputs that already
+exist, and stops at the first failing run.

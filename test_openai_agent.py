@@ -64,6 +64,7 @@ class ControllerTests(unittest.TestCase):
         reopened = Ledger(self.out / 'budget.sqlite')
         self.assertEqual(reopened.total(), self.ledger.total())
         with self.assertRaisesRegex(AgentStop, 'already_started'): reopened.begin(TASKS[0])
+        reopened.begin(TASKS[0], 2)  # a different attempt number is allowed
 
     def test_per_task_and_global_cap(self):
         for task in TASKS:

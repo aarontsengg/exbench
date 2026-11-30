@@ -81,6 +81,8 @@ def main(argv=None, root=ROOT):
     run.add_argument('--task', required=True, choices=TASKS)
     run.add_argument('--confirm-campaign-sha256', required=True)
     run.add_argument('--output', type=Path, required=True)
+    run.add_argument('--attempt', type=int, required=True,
+                     help='which attempt at this task; the same number can never be run twice')
     args = parser.parse_args(argv)
     campaign, digest = build_campaign(root)
     if args.command == 'show':
@@ -104,7 +106,7 @@ def main(argv=None, root=ROOT):
     ledger_path = root / campaign['ledger_path']
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     ledger = Ledger(ledger_path, digest, cached_input_rate=CACHED_INPUT_RATE)
-    controller = OpenAIController(OpenAITransport(key), ledger, args.task, command_seconds=COMMAND_SECONDS)
+    controller = OpenAIController(OpenAITransport(key), ledger, args.task, command_seconds=COMMAND_SECONDS, attempt=args.attempt)
     try:
         result = run_agent(root / PLAN, args.task, None, args.output, command_timeout=COMMAND_SECONDS,
                            wall_timeout=WALL_SECONDS, max_commands=MAX_TURNS, controller=controller)

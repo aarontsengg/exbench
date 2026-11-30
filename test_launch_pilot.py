@@ -60,7 +60,8 @@ class RunRefusalTests(unittest.TestCase):
         self.out = Path(self.temp.name) / 'out'
 
     def run_cli(self, confirm):
-        return launch_pilot.main(['run', '--task', TASKS[0], '--confirm-campaign-sha256', confirm, '--output', str(self.out)],
+        return launch_pilot.main(['run', '--task', TASKS[0], '--confirm-campaign-sha256', confirm, '--output', str(self.out),
+                                     '--attempt', '1'],
                                  self.root)
 
     def test_wrong_hash_refused(self):

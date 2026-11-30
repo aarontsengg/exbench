@@ -105,10 +105,14 @@ class Ledger:
         with sqlite3.connect(path) as db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
-                CREATE TABLE IF NOT EXISTS attempts(task TEXT PRIMARY KEY);
+                CREATE TABLE IF NOT EXISTS attempts(task TEXT, attempt INTEGER, PRIMARY KEY(task, attempt));
                 CREATE TABLE IF NOT EXISTS charges(id TEXT PRIMARY KEY, task TEXT,
                   amount INTEGER, input_bound INTEGER, output_bound INTEGER, state TEXT);
             ''')
+        columns = {row[1] for row in sqlite3.connect(path).execute('PRAGMA table_info(attempts)')}
+        if 'attempt' not in columns:
+            # A ledger from before repeat attempts existed; start a new one rather than guess.
+            raise AgentStop('ledger_schema_outdated')
         if campaign_sha256 is not None:
             # A ledger belongs to exactly one reviewed campaign; reusing it for another is refused.
             with sqlite3.connect(path) as db:
@@ -119,12 +123,16 @@ class Ledger:
                 elif row[0] != campaign_sha256:
                     raise AgentStop('ledger_campaign_mismatch')
 
-    def begin(self, task):
+    def begin(self, task, attempt=1):
+        """Claim one attempt at one task. The same attempt number can never be started twice,
+        so a crashed or interrupted run is never silently repeated under the same name."""
         if task not in self.tasks:
             raise AgentStop('task_not_authorized')
+        if type(attempt) is not int or not 1 <= attempt <= 20:
+            raise AgentStop('invalid_attempt')
         try:
             with sqlite3.connect(self.path) as db:
-                db.execute('INSERT INTO attempts VALUES (?)', (task,))
+                db.execute('INSERT INTO attempts VALUES (?,?)', (task, attempt))
         except sqlite3.IntegrityError:
             raise AgentStop('attempt_already_started') from None
 
@@ -202,13 +210,14 @@ class OpenAITransport:
 class OpenAIController:
     """One shell call per response; full conversation remains host-side."""
     def __init__(self, transport, ledger, task, max_turns=MAX_TURNS, wall_seconds=WALL_SECONDS,
-                 command_seconds=None):
+                 command_seconds=None, attempt=1):
         if not 1 <= max_turns <= MAX_TURNS or not 0 < wall_seconds <= WALL_SECONDS:
             raise ValueError('Invalid controller limits')
         if command_seconds is not None and not 0 < command_seconds <= wall_seconds:
             raise ValueError('Invalid command timeout')
         self.transport, self.ledger, self.task = transport, ledger, task
         self.max_turns, self.wall_seconds, self.command_seconds = max_turns, wall_seconds, command_seconds
+        self.attempt = attempt
         self.synthetic = transport.synthetic
         self.final_answer = ''
         self.calls = 0
@@ -220,7 +229,7 @@ class OpenAIController:
     def commands(self, prompt, output):
         if prompt['instance_id'] != self.task:
             raise AgentStop('task_mismatch')
-        self.ledger.begin(self.task)
+        self.ledger.begin(self.task, self.attempt)
         started = time.monotonic()
         prompt = with_budget(prompt, self.max_turns, self.command_seconds)
         history = [{'role': 'user', 'content': json.dumps(prompt)}]

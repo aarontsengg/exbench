@@ -90,13 +90,14 @@ def parse_call(call):
 class DeepSeekController:
     """One request per turn; the full conversation (including reasoning_content) stays host-side."""
     def __init__(self, transport, ledger, task, max_turns=MAX_TURNS, wall_seconds=WALL_SECONDS,
-                 command_seconds=None):
+                 command_seconds=None, attempt=1):
         if not 1 <= max_turns <= MAX_TURNS or not 0 < wall_seconds <= WALL_SECONDS:
             raise ValueError('Invalid controller limits')
         if command_seconds is not None and not 0 < command_seconds <= wall_seconds:
             raise ValueError('Invalid command timeout')
         self.transport, self.ledger, self.task = transport, ledger, task
         self.max_turns, self.wall_seconds, self.command_seconds = max_turns, wall_seconds, command_seconds
+        self.attempt = attempt
         self.synthetic = transport.synthetic
         self.final_answer = ''
         self.calls = 0
@@ -130,7 +131,7 @@ class DeepSeekController:
     def commands(self, prompt, output):
         if prompt['instance_id'] != self.task:
             raise AgentStop('task_mismatch')
-        self.ledger.begin(self.task)
+        self.ledger.begin(self.task, self.attempt)
         started = time.monotonic()
         prompt = with_budget(prompt, self.max_turns, self.command_seconds)
         history = [{'role': 'user', 'content': json.dumps(prompt)}]

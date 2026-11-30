@@ -149,6 +149,13 @@ class ControllerTests(unittest.TestCase):
         self.assertGreater(self.ledger.total(), .06)       # 16,384 output tokens at the output rate alone
         with self.assertRaisesRegex(AgentStop, 'already_started'): make_ledger(self.out / 'budget.sqlite').begin(TASKS[0])
 
+    def test_attempts_are_numbered_and_never_repeat(self):
+        ledger = make_ledger(self.out / 'attempts.sqlite')
+        ledger.begin(TASKS[0], 1); ledger.begin(TASKS[0], 2); ledger.begin(TASKS[1], 1)
+        with self.assertRaisesRegex(AgentStop, 'already_started'): ledger.begin(TASKS[0], 2)
+        for bad in (0, 21, '1', True, None):
+            with self.assertRaisesRegex(AgentStop, 'invalid_attempt'): ledger.begin(TASKS[1], bad)
+
     def test_oversized_context_stops_before_spending(self):
         agent = DeepSeekController(FakeTransport([]), self.ledger, TASKS[0])
         with self.assertRaisesRegex(AgentStop, 'context_limit'):
