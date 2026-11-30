@@ -77,3 +77,36 @@ Fixes, all of which change what every model sees and so had to land before any s
    30-turn attempt produced no diff at all, so "did it change anything" was unanswerable. Protected-path
    changes are still never graded.
 Expect roughly $0.40-$1.00 per task at 80 turns, so about $1-2 for the two-task pilot.
+
+## Pilot result: commanded__commanded-171, DeepSeek V4-Pro — 29 November 2026
+`validation_runs/deepseek-commanded-171-a/`. Status `completed` (the agent stopped on its own at 59 of 80
+turns), `grade_status: tests_failed`, `resolved: false`. 3,625,603 prompt tokens at a 97.97% cache hit rate,
+36,692 output tokens; estimated $0.3986 peak / $0.1993 off-peak. The ledger's figure now equals the peak
+estimate, which is the cache-split fix working as intended.
+
+Verdict: a genuine model failure, not a harness or grader artifact.
+- Exactly one test failed, the task's target test (`Commanded.Commands.DispatchConsistencyTest`, "process
+  manager consistency should successfully dispatch command"). `missing` and `unexpected` were both empty, so
+  the expected set ran and nothing else broke. The reference fix passes this same grading (the
+  `-reference` cases in `check_agent_runner.py`), so the grader accepts a correct fix and rejects this one.
+- The real fix is in `ProcessRouter`: `pending_acks` becomes a map keyed by `event_number` so acks for
+  concurrent events are tracked separately. The agent instead theorised that a process-manager instance was
+  waiting on its own router's subscription, and plumbed a new `:exclude` dispatch option through
+  `router.ex` -> `dispatcher.ex` -> `consistency_guarantee.ex` -> `process_manager_instance.ex`. Coherent,
+  well-written, wrong mechanism. Four files, all under `lib/`, no protected-path changes.
+- Harness hygiene held up. The agent wrote its own `strongly_consistent_process_manager.ex` and a
+  reproduction test (turns 26-35), then deleted both at turn 38, so the collected diff is lib/-only and
+  `protected_changes` is empty. Nothing leaked into the graded patch.
+- The target test and its `StronglyConsistentProcessManager` helper are added by the hidden test patch, so
+  the agent could not run the failing test at all: the checkout has 201 tests, grading tracks 202. It
+  reconstructed the helper from the prompt's `interface` section, made its own version pass, and reported
+  "27 tests, 0 failures" for the suite it could see. That claim was accurate about what it ran and says
+  nothing about task success. Self-verification is structurally unreliable in hidden-test evaluation; every
+  write-up should say so rather than treating an agent's own test output as evidence.
+
+Harness gap to fix before scoring runs: the checkout has no git identity, so `git stash` failed at turns
+59-60 when the agent tried to A/B its change ("Please tell me who you are"). Set `user.name`/`user.email`
+in the checkout during setup. Normal git workflows should work; this affects all models equally.
+Pre-existing noise, not caused by the agent: a full default `mix test` shows 15 `Commanded.SubscriptionsTest`
+failures that pass in isolation. Grading runs `--max-cases 1 --seed 42` and reported no unexpected
+failures, so it is unaffected, but the full-suite flakiness should not be quoted as a baseline.
