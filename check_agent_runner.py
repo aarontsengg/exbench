@@ -16,6 +16,8 @@ def main():
     cases = [
         ('empty', 'commanded__commanded-171', ['test ! -e /patches && test ! -e /validation_inputs', 'cat /tmp/exbench-task.json >/dev/null'], 'completed', False),
         ('protected', 'commanded__commanded-171', ['echo changed >> mix.exs'], 'protected_changes', False),
+        ('new_file_outside_lib', 'commanded__commanded-171', ['echo artifact > test/scratch-artifact.log'], 'completed', False),
+        ('git_identity', 'commanded__commanded-171', ['git stash list && git stash push -- lib && git stash pop'], 'completed', False),
         ('timeout', 'commanded__commanded-171', ['sleep 10'], 'timeout', False),
         ('command_error', 'commanded__commanded-171', ['exit 7'], 'completed', False),
     ]
@@ -32,6 +34,11 @@ def main():
         if name in ('empty', 'command_error'):
             grading = json.loads((out / name / 'grade/result.json').read_text())
             ok = ok and grading['status'] == 'tests_failed' and not grading['missing'] and not grading['unexpected'] and len(grading['failed']) == 1
+        if name == 'new_file_outside_lib':
+            ok = ok and result.get('created_outside_lib') == ['test/scratch-artifact.log']
+            ok = ok and result.get('protected_changes') == [] and result.get('grade_status') == 'tests_failed'
+        if name == 'git_identity':
+            ok = ok and result['trajectory'][0]['exit_code'] == 0
         if name == 'timeout':
             ok = ok and result.get('graded_end_state') is True and result.get('grade_status') == 'tests_failed'
             ok = ok and result.get('changed_paths') == []

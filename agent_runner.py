@@ -165,7 +165,8 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
                 raise ValueError('Production repair hash mismatch')
             docker('exec', '-i', '-w', workdir, name, 'git', 'apply', '-', input=data)
         # Remove historical solutions/remotes from the checkout; host extraction does not trust this index.
-        shell('rm -rf .git && git init -q && git add --all && git -c user.name=ExBench -c user.email=local@example.invalid commit -qm baseline')
+        shell('rm -rf .git && git init -q && git config user.name ExBench && '
+              'git config user.email local@example.invalid && git add --all && git commit -qm baseline')
         before = snapshot()
         result['baseline_files'] = {p: {'sha256': digest(data), 'executable': executable}
                                     for p, (executable, data) in before.items()}
@@ -191,12 +192,15 @@ def run(plan_path, instance_id, script_path, output, command_timeout=30, wall_ti
             after = snapshot()
             changed = changed_paths(before, after)
             result['changed_paths'] = changed
-            result['protected_changes'] = [p for p in changed if not p.startswith('lib/')]
+            outside = [p for p in changed if not p.startswith('lib/')]
+            result['created_outside_lib'] = [p for p in outside if p not in before]
+            result['protected_changes'] = [p for p in outside if p in before]
             patch = make_patch(before, after)
             (output / 'candidate.patch').write_bytes(patch)
             result['candidate_sha256'] = digest(patch)
             result['final_answer'] = controller.final_answer if controller is not None else script.get('final_answer', '')
             if result['protected_changes']:
+                # An existing test, config or runner file was modified or deleted: do not grade.
                 if result['status'] == 'completed':
                     result['status'] = 'protected_changes'
                 result['grade_status'] = 'not_graded_protected_changes'
