@@ -1,7 +1,9 @@
-"""Apply the adopted selection rule to the pinned dataset and emit the candidate pair list.
+"""Mechanical OTP/control classification used to cross-check the hand-tagged sample.
+
+NOT the selection rule: the sample lives in candidate_pairs.json (MILP, seed 42, hand reviewed).
 
 Deterministic and evidence-carrying: every classification records which criteria groups fired and
-on which lines, so the label can be re-derived without rerunning this. See SAMPLE_SELECTION.md.
+on which lines, so the label can be re-derived without rerunning this. See SAMPLE_CROSSCHECK.md.
 Classification reads the reference patch, which the agent never sees, and is frozen before any run.
 """
 import argparse
@@ -62,7 +64,7 @@ def lib_files(patch):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--parquet', default='train.parquet')
-    cli.add_argument('--out', type=Path, default=Path('sample/candidate_pairs.json'))
+    cli.add_argument('--out', type=Path, default=Path('sample/mechanical_crosscheck_pairs.json'))
     cli.add_argument('--max-per-repo', type=int, default=4)
     cli.add_argument('--file-tolerance', type=int, default=1)
     cli.add_argument('--line-ratio', type=float, default=2.0)
@@ -127,7 +129,7 @@ def main():
                 reason = 'no control within matching tolerance'
             unpaired.append({'instance_id': task['instance_id'], 'reason': reason,
                              'lib_files': task['lib_files'], 'changed_lines': task['changed_lines']})
-    out = {'rule': 'SAMPLE_SELECTION.md (adopted 2026-12-02)', 'source': args.parquet,
+    out = {'rule': 'SAMPLE_CROSSCHECK.md (adopted 2026-12-02)', 'source': args.parquet,
            'elixir_tasks': len(tasks), 'label_counts': dict(counts), 'max_per_repo': args.max_per_repo,
            'tolerance': {'file_gap': args.file_tolerance, 'line_ratio': args.line_ratio},
            'renamed_projects': renamed, 'pairs': pairs, 'unpaired_otp': unpaired}
