@@ -268,8 +268,8 @@
   },
   "matching_feasibility": {
     "maximum_pairs_by_repository_cap": {
-      "4": 26,
-      "5": 29
+      "4": 25,
+      "5": 28
     },
     "patch_size_buckets": {
       "small": "1-10",
@@ -279,8 +279,9 @@
     "control_rule": "Reviewed/effective control and no regex markers anywhere in patch",
     "limitations": "Before runtime validation; Finch historical lineage verified",
     "sample_exclusions": {
-      "phoenixframework__phoenix-4309": "Changes JavaScript heartbeat timers, reconnect handling and browser event ordering; incidental Elixir float-to-param support and documentation. Non-OTP, but excluded from sample because the reported bug and primary fix are browser JavaScript, not Elixir.",
-      "phoenixframework__phoenix-2974": "Quarantined from scoring: sole FAIL_TO_PASS test to_param for binaries passes on base in recorded smoke run; test patch does not directly test Ecto-free fallback generation. Gold includes the generator fix plus unrelated OTP changes. Both phases also encounter EEx.Engine incompatibility. See SMOKE_RESULTS.md."
+      "phoenixframework__phoenix-2721": "Reference fix touches no file under lib/: it changes installer/lib/phx_new/generator.ex and installer/templates/**/application.ex. The harness collects only lib/ changes (agent_runner.make_patch), so no agent can produce a passing patch for this task. Excluded as unpassable under this harness, not on tag grounds.",
+      "phoenixframework__phoenix-2974": "Quarantined from scoring: sole FAIL_TO_PASS test to_param for binaries passes on base in recorded smoke run; test patch does not directly test Ecto-free fallback generation. Gold includes the generator fix plus unrelated OTP changes. Both phases also encounter EEx.Engine incompatibility. See SMOKE_RESULTS.md.",
+      "phoenixframework__phoenix-4309": "Changes JavaScript heartbeat timers, reconnect handling and browser event ordering; incidental Elixir float-to-param support and documentation. Non-OTP, but excluded from sample because the reported bug and primary fix are browser JavaScript, not Elixir."
     }
   }
 }
