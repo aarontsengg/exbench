@@ -1,0 +1,825 @@
+{
+  "rule": "SAMPLE_SELECTION.md (adopted 2026-12-02)",
+  "source": "train.parquet",
+  "elixir_tasks": 416,
+  "label_counts": {
+    "control": 350,
+    "otp": 34,
+    "excluded_single_signal": 28,
+    "excluded_no_lib_change": 4
+  },
+  "max_per_repo": 4,
+  "tolerance": {
+    "file_gap": 1,
+    "line_ratio": 2.0
+  },
+  "renamed_projects": {
+    "commanded": [
+      "commanded/commanded",
+      "slashdotdash/commanded"
+    ]
+  },
+  "pairs": [
+    {
+      "project": "bonny",
+      "otp": {
+        "instance_id": "coryodaniel__bonny-156",
+        "repo": "coryodaniel/bonny",
+        "project": "bonny",
+        "label": "otp",
+        "evidence": {
+          "lifecycle": [
+            "|> Task.async_stream(&post_process_resource/1)",
+            "|> Task.async_stream(&process_event({:reconcile, &1}))",
+            "|> Task.async_stream(&reconcile_single_resource(&1, controller))"
+          ],
+          "shared_state": [
+            "Agent.get(agent_name, &Map.get(&1, key, default))",
+            "Agent.start_link(fn -> %{conn: conn} end, name: name)",
+            "Agent.update(agent_name, &Map.put(&1, key, event))"
+          ]
+        },
+        "base_commit": "a3804689b598eb433fd91536edb37a0b4f0e25dc",
+        "created_at": "2022-09-22 06:07:13",
+        "image_name": "docker.io/swerebenchv2/coryodaniel-bonny:156-a380468",
+        "lib_files": 7,
+        "changed_lines": 398,
+        "statement_chars": 579
+      },
+      "control": {
+        "instance_id": "coryodaniel__bonny-160",
+        "repo": "coryodaniel/bonny",
+        "project": "bonny",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "e5426faa346ce853dfec2f0f67ed2a56c5098bb1",
+        "created_at": "2022-09-30 19:08:13",
+        "image_name": "docker.io/swerebenchv2/coryodaniel-bonny:160-e5426fa",
+        "lib_files": 6,
+        "changed_lines": 369,
+        "statement_chars": 558
+      },
+      "match": {
+        "lib_files": [
+          7,
+          6
+        ],
+        "changed_lines": [
+          398,
+          369
+        ],
+        "file_gap": 1,
+        "line_ratio": 1.079
+      }
+    },
+    {
+      "project": "broadway",
+      "otp": {
+        "instance_id": "plataformatec__broadway-40",
+        "repo": "plataformatec/broadway",
+        "project": "broadway",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def handle_call(:get_random_producer, _from, state) do"
+          ],
+          "lifecycle": [
+            "GenServer.call(server, :get_random_producer)"
+          ]
+        },
+        "base_commit": "0c3bcfa2d462c41680cc2fcef19061a06cdacebd",
+        "created_at": "2019-02-13 13:43:17",
+        "image_name": "docker.io/swerebenchv2/plataformatec-broadway:40-0c3bcfa",
+        "lib_files": 3,
+        "changed_lines": 66,
+        "statement_chars": 354
+      },
+      "control": {
+        "instance_id": "plataformatec__broadway-95",
+        "repo": "plataformatec/broadway",
+        "project": "broadway",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "ec377ca3ed62fd805907b117f4c6c13c3bd31cdf",
+        "created_at": "2019-07-23 15:28:20",
+        "image_name": "docker.io/swerebenchv2/plataformatec-broadway:95-ec377ca",
+        "lib_files": 3,
+        "changed_lines": 87,
+        "statement_chars": 1905
+      },
+      "match": {
+        "lib_files": [
+          3,
+          3
+        ],
+        "changed_lines": [
+          66,
+          87
+        ],
+        "file_gap": 0,
+        "line_ratio": 1.318
+      }
+    },
+    {
+      "project": "cachex",
+      "otp": {
+        "instance_id": "whitfin__cachex-294",
+        "repo": "whitfin/cachex",
+        "project": "cachex",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "handle_info(:cachex_warmer, state)",
+            "handle_info(:cachex_warmer, {cache, state})"
+          ],
+          "lifecycle": [
+            "send(self(), :cachex_warmer)"
+          ]
+        },
+        "base_commit": "e2f9338e8075127f4a9aec69eb2c19f547050969",
+        "created_at": "2022-07-11 07:29:03",
+        "image_name": "docker.io/swerebenchv2/whitfin-cachex:294-e2f9338",
+        "lib_files": 4,
+        "changed_lines": 31,
+        "statement_chars": 438
+      },
+      "control": {
+        "instance_id": "whitfin__cachex-339",
+        "repo": "whitfin/cachex",
+        "project": "cachex",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "63d1565a163bdb5da908575b0e1d58f3c62e8fff",
+        "created_at": "2024-03-23 00:25:14",
+        "image_name": "docker.io/swerebenchv2/whitfin-cachex:339-63d1565",
+        "lib_files": 4,
+        "changed_lines": 40,
+        "statement_chars": 341
+      },
+      "match": {
+        "lib_files": [
+          4,
+          4
+        ],
+        "changed_lines": [
+          31,
+          40
+        ],
+        "file_gap": 0,
+        "line_ratio": 1.29
+      }
+    },
+    {
+      "project": "cachex",
+      "otp": {
+        "instance_id": "whitfin__cachex-348",
+        "repo": "whitfin/cachex",
+        "project": "cachex",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def handle_call({:dispatch, key, task, stack}, caller, {cache, tasks} = state) do",
+            "def handle_call({:dispatch, key, task, stack}, caller, {cache, tasks}) do"
+          ],
+          "lifecycle": [
+            "send(parent, {:notify, key, formatted})",
+            "spawn_link(fn ->"
+          ]
+        },
+        "base_commit": "31c3fd0d1b243803ae7503a720c4d498902a6750",
+        "created_at": "2024-06-04 11:40:25",
+        "image_name": "docker.io/swerebenchv2/whitfin-cachex:348-31c3fd0",
+        "lib_files": 1,
+        "changed_lines": 72,
+        "statement_chars": 3954
+      },
+      "control": {
+        "instance_id": "whitfin__cachex-362",
+        "repo": "whitfin/cachex",
+        "project": "cachex",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "d5e5790c48fd695f76fd24d9ae55820677175271",
+        "created_at": "2024-09-10 19:28:26",
+        "image_name": "docker.io/swerebenchv2/whitfin-cachex:362-d5e5790",
+        "lib_files": 1,
+        "changed_lines": 98,
+        "statement_chars": 339
+      },
+      "match": {
+        "lib_files": [
+          1,
+          1
+        ],
+        "changed_lines": [
+          72,
+          98
+        ],
+        "file_gap": 0,
+        "line_ratio": 1.361
+      }
+    },
+    {
+      "project": "cachex",
+      "otp": {
+        "instance_id": "whitfin__cachex-341",
+        "repo": "whitfin/cachex",
+        "project": "cachex",
+        "label": "otp",
+        "evidence": {
+          "supervision": [
+            "pid -> Supervisor.which_children(pid)",
+            "|> Supervisor.which_children()"
+          ],
+          "lifecycle": [
+            "send(mod, :cachex_warmer) && mod",
+            "send(name, :cachex_warmer) && name"
+          ]
+        },
+        "base_commit": "b22cb1ffcd0763f011f1ed3868b8589147050052",
+        "created_at": "2024-03-24 07:00:31",
+        "image_name": "docker.io/swerebenchv2/whitfin-cachex:341-b22cb1f",
+        "lib_files": 8,
+        "changed_lines": 186,
+        "statement_chars": 469
+      },
+      "control": {
+        "instance_id": "whitfin__cachex-372",
+        "repo": "whitfin/cachex",
+        "project": "cachex",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "1c4a3927044a686f10a486062dc3f84c3188ebcb",
+        "created_at": "2024-09-18 20:40:04",
+        "image_name": "docker.io/swerebenchv2/whitfin-cachex:372-1c4a392",
+        "lib_files": 9,
+        "changed_lines": 171,
+        "statement_chars": 143
+      },
+      "match": {
+        "lib_files": [
+          8,
+          9
+        ],
+        "changed_lines": [
+          186,
+          171
+        ],
+        "file_gap": 1,
+        "line_ratio": 1.088
+      }
+    },
+    {
+      "project": "commanded",
+      "otp": {
+        "instance_id": "commanded__commanded-393",
+        "repo": "commanded/commanded",
+        "project": "commanded",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def handle_call(:config, _from, %Handler{} = state) do"
+          ],
+          "supervision": [
+            "Supervisor.start_link([",
+            "], strategy: :one_for_one)"
+          ],
+          "shared_state": [
+            "true = :ets.insert(table_name, {name, module, pid})",
+            "true = :ets.insert(table_name, {name, pid})"
+          ]
+        },
+        "base_commit": "28c4b7ec021c7b5d6212db4cf0d3019a1aac2586",
+        "created_at": "2020-08-05 22:03:16",
+        "image_name": "docker.io/swerebenchv2/commanded-commanded:393-28c4b7e",
+        "lib_files": 6,
+        "changed_lines": 316,
+        "statement_chars": 1036
+      },
+      "control": {
+        "instance_id": "commanded__commanded-243",
+        "repo": "commanded/commanded",
+        "project": "commanded",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "dca1075e5e38d6746a21608d3d62057f0a86b088",
+        "created_at": "2019-01-21 12:06:45",
+        "image_name": "docker.io/swerebenchv2/commanded-commanded:243-dca1075",
+        "lib_files": 6,
+        "changed_lines": 321,
+        "statement_chars": 2171
+      },
+      "match": {
+        "lib_files": [
+          6,
+          6
+        ],
+        "changed_lines": [
+          316,
+          321
+        ],
+        "file_gap": 0,
+        "line_ratio": 1.016
+      }
+    },
+    {
+      "project": "commanded",
+      "otp": {
+        "instance_id": "commanded__commanded-203",
+        "repo": "commanded/commanded",
+        "project": "commanded",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def handle_call(",
+            "def handle_call({:stream_forward, stream_uuid, start_version}, _from, %State{} = state) do",
+            "def handle_call({:subscribe_to, %Subscription{} = subscription}, _from, %State{} = state) do"
+          ],
+          "lifecycle": [
+            "GenServer.call(__MODULE__, {:subscribe_to, subscription})",
+            "GenServer.call(__MODULE__, {:subscribe_to_all_streams, subscription})",
+            "GenServer.call(__MODULE__, {:unsubscribe, subscription_name})"
+          ]
+        },
+        "base_commit": "e7fb0a7564f14144a5546cb934f7ada74c304fb7",
+        "created_at": "2018-09-20 20:31:01",
+        "image_name": "docker.io/swerebenchv2/commanded-commanded:203-e7fb0a7",
+        "lib_files": 7,
+        "changed_lines": 294,
+        "statement_chars": 747
+      },
+      "control": {
+        "instance_id": "commanded__commanded-342",
+        "repo": "commanded/commanded",
+        "project": "commanded",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "a4f0a02383cc60a7892eec1ae90f2fb75bfa32dd",
+        "created_at": "2020-02-17 21:38:52",
+        "image_name": "docker.io/swerebenchv2/commanded-commanded:342-a4f0a02",
+        "lib_files": 8,
+        "changed_lines": 245,
+        "statement_chars": 326
+      },
+      "match": {
+        "lib_files": [
+          7,
+          8
+        ],
+        "changed_lines": [
+          294,
+          245
+        ],
+        "file_gap": 1,
+        "line_ratio": 1.2
+      }
+    },
+    {
+      "project": "elixir_agent",
+      "otp": {
+        "instance_id": "newrelic__elixir_agent-500",
+        "repo": "newrelic/elixir_agent",
+        "project": "elixir_agent",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def terminate(_reason, %{handler_id: handler_id}) do",
+            "use GenServer"
+          ],
+          "lifecycle": [
+            "GenServer.start_link(__MODULE__, config, name: __MODULE__)"
+          ]
+        },
+        "base_commit": "e439b98080146f31f4e1d8d9932ef27412580073",
+        "created_at": "2025-02-12 05:45:10",
+        "image_name": "docker.io/swerebenchv2/newrelic-elixir-agent:500-e439b98",
+        "lib_files": 13,
+        "changed_lines": 324,
+        "statement_chars": 328
+      },
+      "control": {
+        "instance_id": "newrelic__elixir_agent-451",
+        "repo": "newrelic/elixir_agent",
+        "project": "elixir_agent",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "71cabb1497508466640f009bbb39eb5a0841df5c",
+        "created_at": "2024-12-07 00:29:07",
+        "image_name": "docker.io/swerebenchv2/newrelic-elixir-agent:451-71cabb1",
+        "lib_files": 14,
+        "changed_lines": 206,
+        "statement_chars": 1454
+      },
+      "match": {
+        "lib_files": [
+          13,
+          14
+        ],
+        "changed_lines": [
+          324,
+          206
+        ],
+        "file_gap": 1,
+        "line_ratio": 1.573
+      }
+    },
+    {
+      "project": "mimic",
+      "otp": {
+        "instance_id": "edgurgel__mimic-18",
+        "repo": "edgurgel/mimic",
+        "project": "mimic",
+        "label": "otp",
+        "evidence": {
+          "lifecycle": [
+            "Task.async(fn ->",
+            "spawn_link(fn ->",
+            "|> Task.await"
+          ],
+          "shared_state": [
+            ":ets.insert(__MODULE__, {{allowed_pid, module}, owner_pid})",
+            ":ets.insert_new(__MODULE__, {{owner, module}, owner})",
+            ":ets.insert_new(__MODULE__, {{owner, module}})"
+          ]
+        },
+        "base_commit": "0905c2d83055b3515b78446420d049e33094e0ac",
+        "created_at": "2020-06-28 04:13:44",
+        "image_name": "docker.io/swerebenchv2/edgurgel-mimic:18-0905c2d",
+        "lib_files": 2,
+        "changed_lines": 41,
+        "statement_chars": 1139
+      },
+      "control": {
+        "instance_id": "edgurgel__mimic-74",
+        "repo": "edgurgel/mimic",
+        "project": "mimic",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "0be04920823f50f45a96856be83b219152745055",
+        "created_at": "2024-07-14 16:31:09",
+        "image_name": "docker.io/swerebenchv2/edgurgel-mimic:74-0be0492",
+        "lib_files": 1,
+        "changed_lines": 32,
+        "statement_chars": 497
+      },
+      "match": {
+        "lib_files": [
+          2,
+          1
+        ],
+        "changed_lines": [
+          41,
+          32
+        ],
+        "file_gap": 1,
+        "line_ratio": 1.281
+      }
+    },
+    {
+      "project": "phoenix",
+      "otp": {
+        "instance_id": "phoenixframework__phoenix-2974",
+        "repo": "phoenixframework/phoenix",
+        "project": "phoenix",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def handle_call(:stop, _from, {module, defaults}) do",
+            "def handle_call({:config_change, changed, removed}, _from, {module, defaults}) do",
+            "def handle_call({:config_change, changed, removed}, _from, {module, permanent}) do"
+          ],
+          "supervision": [
+            "Supervisor.start_link(__MODULE__, args)",
+            "Supervisor.start_link(__MODULE__, triplet, name: name)",
+            "case Supervisor.start_link([worker], strategy: :simple_one_for_one) do"
+          ],
+          "lifecycle": [
+            "GenServer.call(pid, :stop)",
+            "GenServer.call(pid, {:permanent, key, value})",
+            "GenServer.start_link(__MODULE__, {module, config, defaults}, opts)"
+          ],
+          "shared_state": [
+            ":ets.delete(module)",
+            ":ets.insert(module, [__config__: self()])",
+            ":ets.insert(module, __config__: self())"
+          ]
+        },
+        "base_commit": "ed584eeacf061acda6e3432c67c8cc4c6d52636c",
+        "created_at": "2018-07-18 16:22:05",
+        "image_name": "docker.io/swerebenchv2/phoenixframework-phoenix:2974-ed584ee",
+        "lib_files": 10,
+        "changed_lines": 174,
+        "statement_chars": 915
+      },
+      "control": {
+        "instance_id": "phoenixframework__phoenix-3616",
+        "repo": "phoenixframework/phoenix",
+        "project": "phoenix",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "bf395cbeafae0f212e8c96c99c173d0bdb278f58",
+        "created_at": "2019-11-21 12:21:23",
+        "image_name": "docker.io/swerebenchv2/phoenixframework-phoenix:3616-bf395cb",
+        "lib_files": 10,
+        "changed_lines": 148,
+        "statement_chars": 1715
+      },
+      "match": {
+        "lib_files": [
+          10,
+          10
+        ],
+        "changed_lines": [
+          174,
+          148
+        ],
+        "file_gap": 0,
+        "line_ratio": 1.176
+      }
+    },
+    {
+      "project": "phoenix",
+      "otp": {
+        "instance_id": "phoenixframework__phoenix-5400",
+        "repo": "phoenixframework/phoenix",
+        "project": "phoenix",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def handle_call({:reload!, endpoint, opts}, from, state) do",
+            "def handle_call({:reload!, endpoint}, from, state) do",
+            "def handle_cast({:diagnostics, diagnostics}, output) do"
+          ],
+          "lifecycle": [
+            "GenServer.call(__MODULE__, {:reload!, endpoint, opts}, :infinity)",
+            "GenServer.call(__MODULE__, {:reload!, endpoint}, :infinity)",
+            "GenServer.call(proxy, :stop)"
+          ]
+        },
+        "base_commit": "b62d055382d4eaa179acbf1eeb5d1118b97dc04f",
+        "created_at": "2023-04-05 07:10:42",
+        "image_name": "docker.io/swerebenchv2/phoenixframework-phoenix:5400-b62d055",
+        "lib_files": 5,
+        "changed_lines": 108,
+        "statement_chars": 5331
+      },
+      "control": {
+        "instance_id": "phoenixframework__phoenix-3755",
+        "repo": "phoenixframework/phoenix",
+        "project": "phoenix",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "6b2bac47a0a09f98fefe7afaa444893d80dab906",
+        "created_at": "2020-04-09 06:10:02",
+        "image_name": "docker.io/swerebenchv2/phoenixframework-phoenix:3755-6b2bac4",
+        "lib_files": 5,
+        "changed_lines": 152,
+        "statement_chars": 2284
+      },
+      "match": {
+        "lib_files": [
+          5,
+          5
+        ],
+        "changed_lines": [
+          108,
+          152
+        ],
+        "file_gap": 0,
+        "line_ratio": 1.407
+      }
+    },
+    {
+      "project": "phoenix",
+      "otp": {
+        "instance_id": "phoenixframework__phoenix-5441",
+        "repo": "phoenixframework/phoenix",
+        "project": "phoenix",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def handle_call({:reload!, endpoint, opts}, from, state) do",
+            "def handle_call({:reload!, endpoint}, from, state) do",
+            "def handle_cast({:diagnostics, diagnostics}, output) do"
+          ],
+          "lifecycle": [
+            "GenServer.call(__MODULE__, {:reload!, endpoint, opts}, :infinity)",
+            "GenServer.call(__MODULE__, {:reload!, endpoint}, :infinity)",
+            "GenServer.call(proxy, :stop)"
+          ]
+        },
+        "base_commit": "ed121ed16df7cc7ee613e38e9d00f66c3da84714",
+        "created_at": "2023-04-27 23:29:27",
+        "image_name": "docker.io/swerebenchv2/phoenixframework-phoenix:5441-ed121ed",
+        "lib_files": 5,
+        "changed_lines": 108,
+        "statement_chars": 1758
+      },
+      "control": {
+        "instance_id": "phoenixframework__phoenix-3131",
+        "repo": "phoenixframework/phoenix",
+        "project": "phoenix",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "68ef846c78f80c73254cc9eee3d149077c1376ac",
+        "created_at": "2018-10-28 18:41:37",
+        "image_name": "docker.io/swerebenchv2/phoenixframework-phoenix:3131-68ef846",
+        "lib_files": 5,
+        "changed_lines": 54,
+        "statement_chars": 905
+      },
+      "match": {
+        "lib_files": [
+          5,
+          5
+        ],
+        "changed_lines": [
+          108,
+          54
+        ],
+        "file_gap": 0,
+        "line_ratio": 2.0
+      }
+    },
+    {
+      "project": "phoenix",
+      "otp": {
+        "instance_id": "phoenixframework__phoenix-3288",
+        "repo": "phoenixframework/phoenix",
+        "project": "phoenix",
+        "label": "otp",
+        "evidence": {
+          "behaviour": [
+            "def handle_call(:socket, _from, socket) do",
+            "def handle_cast(:close, socket) do",
+            "def handle_info({:join, __MODULE__}, {auth_payload, from, socket}) do"
+          ],
+          "lifecycle": [
+            "GenServer.reply(from, reply)",
+            "GenServer.reply(from, {:error, reply})",
+            "GenServer.reply(from, {:ok, reply})"
+          ]
+        },
+        "base_commit": "9a758347ce7a34b97499ed374f12cee9eef5da7a",
+        "created_at": "2019-02-21 22:43:06",
+        "image_name": "docker.io/swerebenchv2/phoenixframework-phoenix:3288-9a75834",
+        "lib_files": 8,
+        "changed_lines": 422,
+        "statement_chars": 1328
+      },
+      "control": {
+        "instance_id": "phoenixframework__phoenix-6049",
+        "repo": "phoenixframework/phoenix",
+        "project": "phoenix",
+        "label": "control",
+        "evidence": {},
+        "base_commit": "98ab9a77c7a14bb9a2978c094e458d8c72ff53e0",
+        "created_at": "2025-01-12 13:35:36",
+        "image_name": "docker.io/swerebenchv2/phoenixframework-phoenix:6049-98ab9a7",
+        "lib_files": 7,
+        "changed_lines": 284,
+        "statement_chars": 685
+      },
+      "match": {
+        "lib_files": [
+          8,
+          7
+        ],
+        "changed_lines": [
+          422,
+          284
+        ],
+        "file_gap": 1,
+        "line_ratio": 1.486
+      }
+    }
+  ],
+  "unpaired_otp": [
+    {
+      "instance_id": "whitfin__cachex-374",
+      "reason": "no control within matching tolerance",
+      "lib_files": 19,
+      "changed_lines": 923
+    },
+    {
+      "instance_id": "whitfin__cachex-375",
+      "reason": "no control within matching tolerance",
+      "lib_files": 15,
+      "changed_lines": 368
+    },
+    {
+      "instance_id": "whitfin__cachex-306",
+      "reason": "no control within matching tolerance",
+      "lib_files": 5,
+      "changed_lines": 396
+    },
+    {
+      "instance_id": "whitfin__cachex-360",
+      "reason": "no control within matching tolerance",
+      "lib_files": 21,
+      "changed_lines": 331
+    },
+    {
+      "instance_id": "commanded__commanded-290",
+      "reason": "no control within matching tolerance",
+      "lib_files": 5,
+      "changed_lines": 122
+    },
+    {
+      "instance_id": "slashdotdash__commanded-83",
+      "reason": "no control within matching tolerance",
+      "lib_files": 13,
+      "changed_lines": 709
+    },
+    {
+      "instance_id": "slashdotdash__commanded-85",
+      "reason": "no control within matching tolerance",
+      "lib_files": 5,
+      "changed_lines": 166
+    },
+    {
+      "instance_id": "slashdotdash__commanded-87",
+      "reason": "no control within matching tolerance",
+      "lib_files": 5,
+      "changed_lines": 188
+    },
+    {
+      "instance_id": "commanded__commanded-121",
+      "reason": "no control within matching tolerance",
+      "lib_files": 7,
+      "changed_lines": 302
+    },
+    {
+      "instance_id": "elixir-error-tracker__error-tracker-69",
+      "reason": "no control within matching tolerance",
+      "lib_files": 14,
+      "changed_lines": 313
+    },
+    {
+      "instance_id": "elixir-grpc__grpc-250",
+      "reason": "no control within matching tolerance",
+      "lib_files": 6,
+      "changed_lines": 110
+    },
+    {
+      "instance_id": "livebook-dev__kino-183",
+      "reason": "no control within matching tolerance",
+      "lib_files": 5,
+      "changed_lines": 76
+    },
+    {
+      "instance_id": "edgurgel__mimic-47",
+      "reason": "no control within matching tolerance",
+      "lib_files": 2,
+      "changed_lines": 53
+    },
+    {
+      "instance_id": "kraigie__nostrum-369",
+      "reason": "no control within matching tolerance",
+      "lib_files": 7,
+      "changed_lines": 312
+    },
+    {
+      "instance_id": "phoenixframework__phoenix-5928",
+      "reason": "per-project cap",
+      "lib_files": 10,
+      "changed_lines": 287
+    },
+    {
+      "instance_id": "general-cbic__poolex-144",
+      "reason": "no control within matching tolerance",
+      "lib_files": 4,
+      "changed_lines": 132
+    },
+    {
+      "instance_id": "general-cbic__poolex-15",
+      "reason": "no control within matching tolerance",
+      "lib_files": 3,
+      "changed_lines": 87
+    },
+    {
+      "instance_id": "general-cbic__poolex-127",
+      "reason": "no control within matching tolerance",
+      "lib_files": 2,
+      "changed_lines": 32
+    },
+    {
+      "instance_id": "general-cbic__poolex-23",
+      "reason": "no control within matching tolerance",
+      "lib_files": 4,
+      "changed_lines": 159
+    },
+    {
+      "instance_id": "general-cbic__poolex-54",
+      "reason": "no control within matching tolerance",
+      "lib_files": 2,
+      "changed_lines": 175
+    },
+    {
+      "instance_id": "general-cbic__poolex-59",
+      "reason": "no control within matching tolerance",
+      "lib_files": 6,
+      "changed_lines": 130
+    }
+  ]
+}

@@ -79,3 +79,35 @@ tests are not deterministic across two baseline runs.
   outcome into a pass fraction. Within the $200 ceiling: 20 pairs = 40 tasks; 3 attempts on
   DeepSeek (~$42) plus 1 attempt each on Sol (~$32) and Sonnet (~$34) is about $108, leaving
   room for re-runs of provider-interrupted runs.
+
+## Realized sample (built 2 December 2026, `build_pairs.py` -> `sample/candidate_pairs.json`)
+Applying the rule to the 416 Elixir tasks: 34 OTP, 350 controls, 28 excluded for a single signal,
+4 excluded for no `lib/` change. Matching within project at the adopted tolerance (files +/-1,
+changed lines within 2x, max 4 pairs per project) yields **13 pairs across 9 projects**.
+
+The tolerance was swept before adoption to check it was not doing the work:
+
+| file tolerance | ratio <= 2 | ratio <= 2.5 | ratio <= 3 |
+|---|---|---|---|
+| +/-1 (adopted) | 13 | 14 | 14 |
+| +/-2 | 14 | 15 | 15 |
+| +/-1 or 25% | 14 | 15 | 15 |
+| +/-1 or 50% | 15 | 17 | 17 |
+| unbounded | 17 | 17 | 17 |
+
+Loosening every constraint buys four pairs. The ceiling is set by how few OTP tasks sit in projects
+that also contain size-comparable controls, not by the tolerance, so the strictest setting is kept:
+it costs almost nothing in sample size and keeps match quality defensible. That this choice was made
+from the sweep, before any model ran, is what makes it legitimate.
+
+## Consequences for the analysis
+13 pairs, less validation attrition, is about 9-13 usable pairs. A paired significance test on
+binary one-attempt outcomes cannot work at that size: with 11 pairs, essentially every discordant
+pair would have to fall the same way to clear p < 0.05. Therefore:
+- **The headline result is qualitative**: the failure-mode analysis declared above, in particular
+  whether repeated attempts converge on the same wrong mechanism on OTP tasks.
+- **The quantitative result is descriptive**: per-task pass fractions over three attempts, reported
+  with an interval, explicitly not a significance claim.
+- **Three attempts per task per model**, which turns each task into a fraction rather than a coin
+  flip, and is worth more here than a fourth model. 26 tasks x 3 attempts x 3 models is about $155
+  at measured rates, inside the $200 ceiling.
