@@ -1,19 +1,61 @@
 {
   "scope": "60-task draft; not final balanced sample",
   "counts": {
-    "quarantined": 1,
-    "validated": 23,
-    "needs_investigation": 36
+    "validated": 22,
+    "needs_investigation": 34
   },
   "metrics": {
-    "upstream_gold_passed_list_match": 47,
-    "strict_gold_ok": 28,
+    "upstream_gold_passed_list_match": 46,
+    "strict_gold_ok": 27,
     "upstream_match_but_strict_gold_fails": 19,
     "strict_validated_by_group": {
-      "control": 15,
-      "otp": 8
+      "otp": 8,
+      "control": 14
     },
     "intact_strict_validated_pairs": 4,
+    "usable_tasks": 25,
+    "intact_usable_pairs": 6,
+    "usable_pair_ids": [
+      [
+        "general-cbic__poolex-35",
+        "divvypayhq__absinthe_federation-109"
+      ],
+      [
+        "general-cbic__poolex-15",
+        "elixir-ecto__ecto-4552"
+      ],
+      [
+        "general-cbic__poolex-59",
+        "fika-lang__fika-14"
+      ],
+      [
+        "kraigie__nostrum-369",
+        "fika-lang__fika-34"
+      ],
+      [
+        "whitfin__cachex-343",
+        "tallarium__reverse_proxy_plug-177"
+      ],
+      [
+        "whitfin__cachex-348",
+        "woylie__flop_phoenix-221"
+      ]
+    ],
+    "pairs_one_repair_away": [
+      "ash-project__ash-1853",
+      "commanded__commanded-171",
+      "commanded__commanded-335",
+      "commanded__commanded-380",
+      "coryodaniel__bonny-156",
+      "elixir-ecto__ecto-2348",
+      "elixir-plug__plug-990",
+      "livebook-dev__kino-231",
+      "newrelic__elixir_agent-84",
+      "phoenixframework__phoenix_html-263",
+      "phoenixframework__phoenix_html-282",
+      "plataformatec__broadway-40",
+      "whitfin__cachex-341"
+    ],
     "expected_api_compile_failure_by_group": {
       "otp": 3
     }
@@ -38,87 +80,6 @@
     }
   ],
   "tasks": [
-    {
-      "instance_id": "phoenixframework__phoenix-2974",
-      "group": "otp",
-      "status": "quarantined",
-      "source": "validation_runs/smoke-single-map/report.json",
-      "image_id": "sha256:ffa7b3e7ec651545ec4a118be1a0c21b6a75df54367f4d949c35ca3624971df8",
-      "erl_flags_override": "+JMsingle true",
-      "error": null,
-      "upstream_gold_passed_list_match": false,
-      "strict_gold_ok": false,
-      "phases": {
-        "base": {
-          "ok": false,
-          "seconds": 20.33,
-          "exit_code": 1,
-          "timed_out": false,
-          "passed_count": 100,
-          "failed_count": 0,
-          "missing_expected_count": 0,
-          "triage_hints": [
-            "compilation_error"
-          ],
-          "log": "validation_runs/smoke-single-map/phoenixframework__phoenix-2974.base.log",
-          "log_sha256": "288dfa2518d7f8be770f5b189cdd515ea1c9a5c5db268b81c795e6ebdc0067d9"
-        },
-        "gold": {
-          "ok": false,
-          "seconds": 16.05,
-          "exit_code": 1,
-          "timed_out": false,
-          "passed_count": 35,
-          "failed_count": 3,
-          "missing_expected_count": 1,
-          "triage_hints": [
-            "compilation_error",
-            "expected_test_ids_missing"
-          ],
-          "log": "validation_runs/smoke-single-map/phoenixframework__phoenix-2974.gold.log",
-          "log_sha256": "865d8c301c79d3094fc5a719994e8bd152242391f470953938511cc6479e75c9"
-        }
-      },
-      "baseline_category": "unresolved"
-    },
-    {
-      "instance_id": "elixir-protobuf__protobuf-387",
-      "group": "control",
-      "status": "validated",
-      "source": "validation_runs/smoke-single-map/report.json",
-      "image_id": "sha256:d03f4c536ed00eed9c69391a8a8974892bb622e33ff73e62715ada9815b410c8",
-      "erl_flags_override": "+JMsingle true",
-      "error": null,
-      "upstream_gold_passed_list_match": true,
-      "strict_gold_ok": true,
-      "phases": {
-        "base": {
-          "ok": true,
-          "seconds": 30.65,
-          "exit_code": 2,
-          "timed_out": false,
-          "passed_count": 476,
-          "failed_count": 5,
-          "missing_expected_count": 0,
-          "triage_hints": [],
-          "log": "validation_runs/smoke-single-map/elixir-protobuf__protobuf-387.base.log",
-          "log_sha256": "e3ac3f84162bb8ec5dafd8cacfbdd319f2a5199e6e24ffb6f80ef01e106c0573"
-        },
-        "gold": {
-          "ok": true,
-          "seconds": 29.65,
-          "exit_code": 0,
-          "timed_out": false,
-          "passed_count": 481,
-          "failed_count": 0,
-          "missing_expected_count": 0,
-          "triage_hints": [],
-          "log": "validation_runs/smoke-single-map/elixir-protobuf__protobuf-387.gold.log",
-          "log_sha256": "83b0dcb0afe8cac29b7d6f926f69f4c7d0970b5f74786d6952d08b3c6c0fbd18"
-        }
-      },
-      "baseline_category": "strict_transition_verified"
-    },
     {
       "instance_id": "absinthe-graphql__absinthe-1336",
       "group": "otp",
@@ -1133,93 +1094,6 @@
         }
       },
       "baseline_category": "strict_transition_verified"
-    },
-    {
-      "instance_id": "phoenixframework__phoenix-2721",
-      "group": "otp",
-      "status": "needs_investigation",
-      "source": "validation_runs/remaining-56/report.json",
-      "image_id": "sha256:4b8cc8a69e0440a35acfadc6512d34cd57ae11f4ed9ce5b2a83d2ae408a31ea8",
-      "erl_flags_override": "+JMsingle true",
-      "error": null,
-      "upstream_gold_passed_list_match": false,
-      "strict_gold_ok": false,
-      "phases": {
-        "base": {
-          "ok": false,
-          "seconds": 5.61,
-          "exit_code": 1,
-          "timed_out": false,
-          "passed_count": 1,
-          "failed_count": 0,
-          "missing_expected_count": 9,
-          "triage_hints": [
-            "compilation_error",
-            "expected_test_ids_missing"
-          ],
-          "log": "validation_runs/remaining-56/phoenixframework__phoenix-2721.base.log",
-          "log_sha256": "aec93e82b0fae49d16f0e4dc272a435f4b9eaba0a54901f02c83048cb40168ef"
-        },
-        "gold": {
-          "ok": false,
-          "seconds": 6.47,
-          "exit_code": 1,
-          "timed_out": false,
-          "passed_count": 19,
-          "failed_count": 0,
-          "missing_expected_count": 7,
-          "triage_hints": [
-            "compilation_error",
-            "expected_test_ids_missing"
-          ],
-          "log": "validation_runs/remaining-56/phoenixframework__phoenix-2721.gold.log",
-          "log_sha256": "fc437589f314112859053318b99c8d8e8f8d0dced17e5f67200a51f8b05a5ef4"
-        }
-      },
-      "baseline_category": "unresolved"
-    },
-    {
-      "instance_id": "phoenixframework__phoenix-3250",
-      "group": "control",
-      "status": "needs_investigation",
-      "source": "validation_runs/remaining-56/report.json",
-      "image_id": "sha256:f371e20425626b4ae3cc503fcf87194b8d0e497c67163c8814a62a14662779da",
-      "erl_flags_override": "+JMsingle true",
-      "error": null,
-      "upstream_gold_passed_list_match": false,
-      "strict_gold_ok": false,
-      "phases": {
-        "base": {
-          "ok": false,
-          "seconds": 27.49,
-          "exit_code": 1,
-          "timed_out": false,
-          "passed_count": 0,
-          "failed_count": 0,
-          "missing_expected_count": 2,
-          "triage_hints": [
-            "compilation_error",
-            "expected_test_ids_missing"
-          ],
-          "log": "validation_runs/remaining-56/phoenixframework__phoenix-3250.base.log",
-          "log_sha256": "7ba5fc4291a94a72164ff791adbffe08ec3b4b4b8bd030ad1385e1cf28ae3062"
-        },
-        "gold": {
-          "ok": false,
-          "seconds": 25.96,
-          "exit_code": 1,
-          "timed_out": false,
-          "passed_count": 68,
-          "failed_count": 13,
-          "missing_expected_count": 0,
-          "triage_hints": [
-            "compilation_error"
-          ],
-          "log": "validation_runs/remaining-56/phoenixframework__phoenix-3250.gold.log",
-          "log_sha256": "c43cab31507ae17b9eeac1494df54789dc3c6adf6a1fda3969f1d51cbebc94cd"
-        }
-      },
-      "baseline_category": "unresolved"
     },
     {
       "instance_id": "plataformatec__broadway-31",

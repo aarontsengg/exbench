@@ -101,6 +101,21 @@ def main():
     }
     good = {r['instance_id'] for r in rows if r['status'] == 'validated'}
     metrics['intact_strict_validated_pairs'] = sum(p['otp']['instance_id'] in good and p['control']['instance_id'] in good for p in sample['pairs'])
+    # A reviewed expected_api_compile_failure is a usable task: the base cannot compile only because the
+    # hidden tests call an API the reference fix introduces. The agent never sees that state - it works on
+    # the base checkout without the test patch - and grading still separates a correct patch from a wrong
+    # one. These tasks are all-or-nothing, though: a compile error fails PASS_TO_PASS as well, so they give
+    # no partial signal. Pair counts are what gate the study, since one broken side kills a pair.
+    usable = good | {r['instance_id'] for r in rows if r['baseline_category'] == 'expected_api_compile_failure'}
+    usable_pairs = [p for p in sample['pairs']
+                    if p['otp']['instance_id'] in usable and p['control']['instance_id'] in usable]
+    metrics['usable_tasks'] = len(usable)
+    metrics['intact_usable_pairs'] = len(usable_pairs)
+    metrics['usable_pair_ids'] = [[p['otp']['instance_id'], p['control']['instance_id']] for p in usable_pairs]
+    metrics['pairs_one_repair_away'] = sorted(
+        (p['otp']['instance_id'] if p['control']['instance_id'] in usable else p['control']['instance_id'])
+        for p in sample['pairs']
+        if (p['otp']['instance_id'] in usable) != (p['control']['instance_id'] in usable))
     metrics['expected_api_compile_failure_by_group'] = dict(Counter(r['group'] for r in rows if r['baseline_category'] == 'expected_api_compile_failure'))
     report = {'scope': '60-task draft; not final balanced sample', 'counts': counts,
               'metrics': metrics,

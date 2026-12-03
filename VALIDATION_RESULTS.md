@@ -2,9 +2,9 @@
 
 Scope: original 60-task draft. No model calls. Recorded amd64 emulation with explicit JIT override.
 
-Counts: quarantined: 1, validated: 23, needs_investigation: 36
+Counts: validated: 22, needs_investigation: 34
 
-Upstream passing-list matches: 47; strict gold passes: 28.
+Upstream passing-list matches: 46; strict gold passes: 27.
 
 Strict validation adds zero failed tests, successful gold exit, and exact base test outcomes. Upstream passing-list matching alone does not require these. These are different measures, not agent scores.
 
@@ -14,8 +14,6 @@ This category requires the supplemental interface in future agent instructions. 
 
 | Task | Group | Status | Baseline category | Base / gold seconds |
 | --- | --- | --- | --- | --- |
-| phoenixframework__phoenix-2974 | otp | quarantined | unresolved | 20.33 / 16.05 |
-| elixir-protobuf__protobuf-387 | control | validated | strict_transition_verified | 30.65 / 29.65 |
 | absinthe-graphql__absinthe-1336 | otp | validated | strict_transition_verified | 16.98 / 14.02 |
 | phoenixframework__phoenix_html-282 | control | needs_investigation | unresolved | 1.63 / 1.73 |
 | general-cbic__poolex-35 | otp | validated | strict_transition_verified | 3.75 / 2.65 |
@@ -42,8 +40,6 @@ This category requires the supplemental interface in future agent instructions. 
 | fika-lang__fika-34 | control | validated | strict_transition_verified | 3.76 / 5.82 |
 | newrelic__elixir_agent-84 | otp | needs_investigation | unresolved | 6.86 / 41.36 |
 | mhanberg__temple-243 | control | validated | strict_transition_verified | 10.41 / 7.84 |
-| phoenixframework__phoenix-2721 | otp | needs_investigation | unresolved | 5.61 / 6.47 |
-| phoenixframework__phoenix-3250 | control | needs_investigation | unresolved | 27.49 / 25.96 |
 | plataformatec__broadway-31 | otp | needs_investigation | expected_api_compile_failure | 2.25 / 4.68 |
 | ash-project__ash-1853 | control | needs_investigation | unresolved | 104.47 / 123.76 |
 | whitfin__cachex-341 | otp | needs_investigation | unresolved | 10.02 / 57.34 |
