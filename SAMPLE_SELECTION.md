@@ -1,7 +1,11 @@
-# Sample selection rule — DRAFT, not yet adopted (2 December 2026)
+# Sample selection rule — ADOPTED 2 December 2026 (same-repo matching)
 
-This is the claim the project rests on. It must be frozen and committed before any scoring run,
-and never revised while looking at pass rates. Until Aaron signs off, nothing here is settled.
+This is the claim the project rests on. It is frozen as of this commit and must not be revised
+while looking at pass rates. Aaron chose same-repo matching on 2 December 2026, accepting a
+smaller sample in exchange for controlling the library-type confound.
+
+**The claim this sample can support:** within a repository, do coding agents resolve fixes that
+touch process and OTP code less often than fixes that do not?
 
 ## Feasibility, measured first
 Measured against the pinned `nebius/SWE-rebench-V2` snapshot (`train.parquet`, 32,079 rows):
@@ -24,7 +28,7 @@ tasks *across* projects therefore compares concurrency-infrastructure libraries 
 parsing libraries, and that comparison cannot distinguish "OTP is hard" from "those libraries are
 different". Same-repo pairing is the only control for it, and it is what caps the sample at ~20.
 
-## Proposed construct: what counts as an OTP task
+## Construct: what counts as an OTP task
 Classified from the **reference patch**, which is ground truth for what the fix requires and is
 never visible to the agent. Classification is frozen before any run.
 
@@ -44,7 +48,7 @@ Tasks matching exactly one signal, or mixing substantial OTP and sequential work
 rather than assigned. Every classification records which lines triggered which criterion, so the
 label can be re-derived by someone else from the committed evidence.
 
-## Proposed matching rule
+## Matching rule
 1. **Same repository.** A pair is one OTP task and one control from the same project.
 2. **At most 4 pairs per project**, so no single library dominates. This trims the 29-pair ceiling
    to about 24 before validation.
@@ -75,9 +79,3 @@ tests are not deterministic across two baseline runs.
   outcome into a pass fraction. Within the $200 ceiling: 20 pairs = 40 tasks; 3 attempts on
   DeepSeek (~$42) plus 1 attempt each on Sol (~$32) and Sonnet (~$34) is about $108, leaving
   room for re-runs of provider-interrupted runs.
-
-## Open decision for Aaron
-Same-repo pairing at ~20 pairs (strong control, weak power, narrower claim) versus cross-repo
-matching at up to 34 pairs (more data, library-type confound returns). This document assumes the
-former and narrows the claim to: *within a repository, do coding agents resolve fixes that touch
-process and OTP code less often than fixes that do not?*
