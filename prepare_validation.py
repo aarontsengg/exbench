@@ -40,8 +40,9 @@ def main():
     excluded = sorted(set(ids) & set(exclusions))
     if excluded and not args.diagnostic_ids:
         raise ValueError(f'Sample contains excluded tasks; resolve sample before export: {excluded}')
-    if len(ids) != 60 or len(set(ids)) != 60:
-        raise ValueError('Expected 60 distinct selected tasks')
+    expected_tasks = 2 * len(sample['pairs'])
+    if len(ids) != expected_tasks or len(set(ids)) != expected_tasks:
+        raise ValueError(f'Expected {expected_tasks} distinct selected tasks')
     if args.diagnostic_ids:
         requested = args.diagnostic_ids
         if len(requested) != len(set(requested)) or not set(requested) <= set(ids) or set(requested) & set(exclusions):

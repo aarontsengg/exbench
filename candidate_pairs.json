@@ -25,32 +25,8 @@
   },
   "seed": 42,
   "selection_method": "MILP with seeded random task costs",
-  "status": "draft blocked: contains quarantined phoenixframework__phoenix-2974; not eligible for scoring",
+  "status": "labels reviewed; pending runtime validation",
   "pairs": [
-    {
-      "difficulty": "easy",
-      "patch_size_bucket": "large",
-      "otp": {
-        "instance_id": "phoenixframework__phoenix-2974",
-        "repo": "phoenixframework/phoenix",
-        "canonical_repo": "phoenixframework/phoenix",
-        "tag": "otp",
-        "bucket": [
-          "easy",
-          "large"
-        ]
-      },
-      "control": {
-        "instance_id": "elixir-protobuf__protobuf-387",
-        "repo": "elixir-protobuf/protobuf",
-        "canonical_repo": "elixir-protobuf/protobuf",
-        "tag": "control",
-        "bucket": [
-          "easy",
-          "large"
-        ]
-      }
-    },
     {
       "difficulty": "easy",
       "patch_size_bucket": "small",
@@ -356,30 +332,6 @@
         "instance_id": "mhanberg__temple-243",
         "repo": "mhanberg/temple",
         "canonical_repo": "mhanberg/temple",
-        "tag": "control",
-        "bucket": [
-          "medium",
-          "large"
-        ]
-      }
-    },
-    {
-      "difficulty": "medium",
-      "patch_size_bucket": "large",
-      "otp": {
-        "instance_id": "phoenixframework__phoenix-2721",
-        "repo": "phoenixframework/phoenix",
-        "canonical_repo": "phoenixframework/phoenix",
-        "tag": "otp",
-        "bucket": [
-          "medium",
-          "large"
-        ]
-      },
-      "control": {
-        "instance_id": "phoenixframework__phoenix-3250",
-        "repo": "phoenixframework/phoenix",
-        "canonical_repo": "phoenixframework/phoenix",
         "tag": "control",
         "bucket": [
           "medium",
@@ -761,7 +713,7 @@
     "elixir-ecto/ecto": 2,
     "elixir-gettext/gettext": 1,
     "elixir-plug/plug": 2,
-    "elixir-protobuf/protobuf": 2,
+    "elixir-protobuf/protobuf": 1,
     "fika-lang/fika": 3,
     "general-cbic/poolex": 5,
     "jeregrine/jsonapi": 1,
@@ -771,7 +723,6 @@
     "livebook-dev/kino": 1,
     "mhanberg/temple": 1,
     "newrelic/elixir_agent": 2,
-    "phoenixframework/phoenix": 3,
     "phoenixframework/phoenix_html": 2,
     "plataformatec/broadway": 3,
     "quantum-elixir/quantum-core": 1,
@@ -786,21 +737,37 @@
       "removed": "phoenixframework__phoenix-4309",
       "added": "ash-project__ash-1853",
       "reason": "Primary fix is JavaScript; same matching bucket, already-reviewed control, lexical tie break among reviewed eligible replacements."
+    },
+    {
+      "removed_pair": {
+        "otp": "phoenixframework__phoenix-2974",
+        "control": "elixir-protobuf__protobuf-387",
+        "bucket": [
+          "easy",
+          "large"
+        ]
+      },
+      "reason": "phoenixframework__phoenix-2974 is quarantined: its sole FAIL_TO_PASS test passes on base. Pair removed rather than replaced."
+    },
+    {
+      "removed_pair": {
+        "otp": "phoenixframework__phoenix-2721",
+        "control": "phoenixframework__phoenix-3250",
+        "bucket": [
+          "medium",
+          "large"
+        ]
+      },
+      "reason": "phoenixframework__phoenix-2721 changes no file under lib/, which the harness is restricted to, so no agent can pass it. Pair removed rather than replaced."
     }
   ],
   "validation": {
-    "unique_tasks": 60,
-    "reviewed_tasks": 60,
+    "unique_tasks": 56,
+    "reviewed_tasks": 56,
     "exact_a_and_matching_buckets_verified": true,
     "shared_repository_cap_verified": true,
     "runtime_validated": false,
     "balance": [
-      {
-        "group": "control",
-        "difficulty": "easy",
-        "patch_size_bucket": "large",
-        "count": 1
-      },
       {
         "group": "control",
         "difficulty": "easy",
@@ -817,7 +784,7 @@
         "group": "control",
         "difficulty": "medium",
         "patch_size_bucket": "large",
-        "count": 13
+        "count": 12
       },
       {
         "group": "control",
@@ -828,12 +795,6 @@
       {
         "group": "otp",
         "difficulty": "easy",
-        "patch_size_bucket": "large",
-        "count": 1
-      },
-      {
-        "group": "otp",
-        "difficulty": "easy",
         "patch_size_bucket": "small",
         "count": 1
       },
@@ -847,7 +808,7 @@
         "group": "otp",
         "difficulty": "medium",
         "patch_size_bucket": "large",
-        "count": 13
+        "count": 12
       },
       {
         "group": "otp",
@@ -859,5 +820,6 @@
   },
   "quarantined_instance_ids": [
     "phoenixframework__phoenix-2974"
-  ]
+  ],
+  "amendment_note": "Removing whole pairs, not re-solving. Re-running the MILP over the reduced pool was tried and rejected: it kept only 2 of 30 pairs, introduced 19 tasks with no hand review, and discarded the two pilot tasks whose images, variants and parsers are already built and validated. The optimiser has no stability objective, so a two-task exclusion reshuffles the whole sample. Within-pair bucket matching is unaffected by removing a pair; only the overall bucket distribution shifts."
 }

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sys
 import re
 from collections import Counter
 
@@ -451,7 +452,10 @@ report["matching_feasibility"] = {
 
 from scipy.sparse import vstack
 
-target_pairs = 30
+# 28, not 30: the pool supports 30 only while phoenix-2974 (quarantined) and phoenix-2721
+# (fix touches no lib/ path, so unpassable here) are counted. Both are excluded, and the
+# repository cap is kept at 5 rather than relaxed to reach a rounder number.
+target_pairs = 28
 
 if matching_capacity[str(repo_cap)] < target_pairs:
     Path("elixir_profile.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -554,13 +558,20 @@ sample = {
 
 sample_path = Path("candidate_pairs.json")
 
-# Preserve an existing sample rather than silently replacing it.
-if sample_path.exists():
+# Preserve an existing sample rather than silently replacing it. Resampling is deliberate:
+# pass --resample, and archive the old file under sample_history/ first.
+resample = "--resample" in sys.argv
+if sample_path.exists() and not resample:
     existing = json.loads(sample_path.read_text())
     if existing.get("repository_identity") != repository_identity:
         raise ValueError("Existing sample uses different repository identities; archive it before resampling.")
-    print("Kept existing candidate_pairs.json.")
+    print("Kept existing candidate_pairs.json (pass --resample to replace it).")
 else:
+    if sample_path.exists():
+        archived = sorted(Path("sample_history").glob("candidate_pairs_before_*.json"))
+        if not archived:
+            raise ValueError("Archive the existing sample under sample_history/ before resampling.")
+        print(f"Replacing existing sample; {len(archived)} archived version(s) under sample_history/.")
     sample_path.write_text(
         json.dumps(sample, indent=2) + "\n",
         encoding="utf-8",
@@ -600,7 +611,7 @@ for pair in saved["pairs"]:
         validated_repos[current["canonical_repo"]] += 1
         balance[(group, *bucket)] += 1
 if len(saved["pairs"]) != target_pairs or len(seen) != 2 * target_pairs:
-    raise ValueError("Saved sample does not contain 30 distinct pairs")
+    raise ValueError(f"Saved sample does not contain {target_pairs} distinct pairs")
 if max(validated_repos.values()) > repo_cap:
     raise ValueError("Saved sample exceeds shared repository cap")
 if dict(validated_repos) != saved["tasks_per_repository"]:
